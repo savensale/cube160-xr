@@ -10,15 +10,15 @@ export function aim(grid,o,d){
   const x=o.x+d.x*reach,y=o.y+d.y*reach,z=o.z+d.z*reach
   return {x,y,z,ok:t>0&&t<=8&&free(grid,x,y)}
 }
-export function install(view,cam,grid,V,Color,prepare,restore){
+export function install(view,cam,grid,V,Color,prepare,restore,m60=false){
   const app=view.app,xr=app.xr,rig=cam.parent
   const el=id=>document.getElementById(id)
   const guide=el('guide'),enter=el('enter'),status=el('status')
   const lite=new URLSearchParams(globalThis.location?.search).get('lite')==='1'
   const spirula=document.body?.dataset?.tour==='spirula'
-  el('model').textContent=lite?'Lite · 850 тыс.':spirula?'Full · 1,50 млн':'Full · 2 млн'
+  el('model').textContent=lite?'Lite · 850 тыс.':(m60||spirula)?'Full · 1,50 млн':'Full · 2 млн'
   const other=el('other')
-  if(other)other.href=(spirula?'./':'spirula.html')+'?lite='+(lite?1:0)+'&v=7'
+  if(other)other.href=((spirula||m60)?'./':'spirula.html')+'?lite='+(lite?1:0)+'&v=7'
   el('swap').href=lite?'?lite=0':'?lite=1'
   el('swap').textContent=lite?'Открыть Full · больше деталей':'Открыть Lite · быстрее'
   el('scale').value=lite?'0.58':'0.72'
@@ -48,19 +48,22 @@ export function install(view,cam,grid,V,Color,prepare,restore){
   }
   if(!xr)return
   const pos=(x,y,z)=>new V(x,y,z),mint=new Color(.18,1,.75),red=new Color(1,.17,.08)
-  const orient=()=>{rig.setEulerAngles(90,0,0);rig.rotateLocal(0,heading,0)}
-  const move=(x,y)=>{const p=cam.getPosition();rig.translate(x-p.x,y-p.y,0)}
+  const local=p=>m60?new V(p.x+9.5,-p.z,p.y-.32):p
+  const dir=p=>m60?new V(p.x,-p.z,p.y):p
+  const scene=p=>m60?new V(p.x-9.5,p.z+.32,-p.y):p
+  const orient=()=>{rig.setEulerAngles(m60?0:90,0,0);rig.rotateLocal(0,heading,0)}
+  const move=(x,y)=>{const p=local(cam.getPosition());if(m60)rig.translate(x-p.x,0,p.y-y);else rig.translate(x-p.x,y-p.y,0)}
   xr.on('start',()=>{
-    mirrors=el('mirror').classList.contains('on')
+    mirrors=!m60&&el('mirror').classList.contains('on')
     const [x,y,,yaw]=prepare()
     heading=180-yaw*180/Math.PI
-    rig.setPosition(-x,-y,0);orient()
+    if(m60)rig.setPosition(-x-9.5,.32,y);else rig.setPosition(-x,-y,0);orient()
     active=true;latch=false;held=null
   })
   xr.on('end',()=>{active=false;held=null;if(mirrors)restore()})
   const gesture=gestures(aim,grid,free)
   const controller=s=>!s.hand&&s.targetRayMode==='tracked-pointer'
-  const target=s=>aim(grid,s.getOrigin(),s.getDirection())
+  const target=s=>aim(grid,local(s.getOrigin()),dir(s.getDirection()))
   const focused=()=>!xr.session?.visibilityState||xr.session.visibilityState==='visible'
   xr.on('end',gesture.cancel)
   xr.input.on('selectstart',s=>{
@@ -74,7 +77,7 @@ export function install(view,cam,grid,V,Color,prepare,restore){
     const p=target(s)
     if(p.ok)move(p.x,p.y)
   })
-  const line=(a,b,c)=>app.drawLine(a,b,c,false)
+  const line=(a,b,c)=>app.drawLine(scene(a),scene(b),c,false)
   function show(o,p){
       const c=p.ok?mint:red
       line(o,pos(p.x,p.y,p.z),c)
@@ -93,13 +96,13 @@ export function install(view,cam,grid,V,Color,prepare,restore){
   app.on('update',dt=>{
     if(!active)return
     if(!focused()){held=null;gesture.cancel();return}
-    if(held){show(held.getOrigin(),target(held));return}
+    if(held){show(local(held.getOrigin()),target(held));return}
     const controllers=xr.input.inputSources.filter(controller)
     const s=controllers.find(c=>c.gamepad?.axes.some(x=>Math.abs(x)>.24))
     if(!s){
       latch=false
       const hands=(xr.tourHands||[]).filter(h=>!controllers.some(c=>c.handedness===h.key))
-      const result=gesture.tick(hands,performance.now())
+      const result=gesture.tick(m60?hands.map(h=>({key:h.key,p:h.p.map(v=>v&&local(v))})):hands,performance.now())
       if(result?.jump)move(result.jump.x,result.jump.y)
       else if(result)show(result.o,result.p)
       return
@@ -107,14 +110,14 @@ export function install(view,cam,grid,V,Color,prepare,restore){
     gesture.cancel()
     const a=s.gamepad?.axes
     if(!a||a.length<2)return
-    const h=a[a.length-2],v=a[a.length-1],{x,y}=cam.getPosition()
+    const h=a[a.length-2],v=a[a.length-1],{x,y}=local(cam.getPosition())
     if(Math.abs(h)<.32)latch=false
     if(Math.abs(h)>.67&&Math.abs(h)>Math.abs(v)){
       if(!latch){heading-=30*Math.sign(h);orient();move(x,y);latch=true}
       return
     }
     if(Math.abs(v)<.25)return
-    const f=cam.forward,len=Math.hypot(f.x,f.y)
+    const f=dir(cam.forward),len=Math.hypot(f.x,f.y)
     if(len<.1)return
     const scale=-Math.sign(v)*(Math.abs(v)-.25)*Math.min(dt,.05)/len
     const nx=x+scale*f.x,ny=y+scale*f.y
