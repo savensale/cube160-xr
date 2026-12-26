@@ -1,3 +1,4 @@
+import {gestures} from './gestures.mjs?v=4'
 // PlayCanvas scene uses Z up. Map coordinates are -worldX, -worldY.
 export function free(grid,x,y){
   const u=Math.floor(90-x*20),v=Math.floor(90+y*20)
@@ -46,24 +47,25 @@ export function install(view,cam,grid,V,Color,prepare,restore){
     active=true;latch=false;held=null
   })
   xr.on('end',()=>{active=false;held=null;if(mirrors)restore()})
-  const right=()=>xr.input.inputSources.find(s=>!s.hand&&s.handedness==='right'&&s.targetRayMode==='tracked-pointer')
+  const gesture=gestures(aim,grid,free)
+  const controller=s=>!s.hand&&s.targetRayMode==='tracked-pointer'
   const target=s=>aim(grid,s.getOrigin(),s.getDirection())
-  xr.input.on('selectstart',s=>{if(active&&s===right())held=s})
-  xr.input.on('remove',s=>{if(s===held)held=null})
+  const focused=()=>!xr.session?.visibilityState||xr.session.visibilityState==='visible'
+  xr.on('end',gesture.cancel)
+  xr.input.on('selectstart',s=>{
+    if(active&&focused()&&controller(s)&&!held){held=s;gesture.cancel()}
+  })
+  xr.input.on('remove',s=>{if(s===held)held=null;gesture.cancel()})
   xr.input.on('selectend',s=>{
-    if(!active||!held||held!==s)return
+    if(!active||held!==s)return
     held=null
-    if(s!==right()||xr.session?.visibilityState==='hidden')return
+    if(!focused()||!xr.input.inputSources.includes(s))return
     const p=target(s)
     if(p.ok)move(p.x,p.y)
   })
   const line=(a,b,c)=>app.drawLine(a,b,c,false)
-  app.on('update',dt=>{
-    if(!active)return
-    const s=right()
-    if(!s||xr.session?.visibilityState==='hidden'){held=null;return}
-    if(held===s){
-      const o=s.getOrigin(),p=target(s),c=p.ok?mint:red
+  function show(o,p){
+      const c=p.ok?mint:red
       line(o,pos(p.x,p.y,p.z),c)
       if(!p.ok){
         for(const k of [-1,1])line(pos(p.x-.09,p.y-.09*k,p.z-.05),pos(p.x+.09,p.y+.09*k,p.z+.05),red)
@@ -76,8 +78,22 @@ export function install(view,cam,grid,V,Color,prepare,restore){
           line(a,b,c);a=b
         }
       }
+  }
+  app.on('update',dt=>{
+    if(!active)return
+    if(!focused()){held=null;gesture.cancel();return}
+    if(held){show(held.getOrigin(),target(held));return}
+    const controllers=xr.input.inputSources.filter(controller)
+    const s=controllers.find(c=>c.gamepad?.axes.some(x=>Math.abs(x)>.24))
+    if(!s){
+      latch=false
+      const hands=(xr.tourHands||[]).filter(h=>!controllers.some(c=>c.handedness===h.key))
+      const result=gesture.tick(hands,performance.now())
+      if(result?.jump)move(result.jump.x,result.jump.y)
+      else if(result)show(result.o,result.p)
       return
     }
+    gesture.cancel()
     const a=s.gamepad?.axes
     if(!a||a.length<2)return
     const h=a[a.length-2],v=a[a.length-1],{x,y}=cam.getPosition()

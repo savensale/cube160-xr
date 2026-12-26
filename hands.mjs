@@ -102,7 +102,7 @@ export function attachHands(app,Mesh,Instance,Material,V,Color,cam){
   xr.on('start',()=>{peak=0;since=performance.now()})
   xr.on('end',()=>{
     document.getElementById('lastHands').textContent='Последний сеанс · суставов одновременно до '+peak+' из 50'
-    samples=[]
+    samples=[];xr.tourHands=[]
     for(const m of models.values())m.dispose()
     models.clear()
   })
@@ -128,10 +128,11 @@ export function attachHands(app,Mesh,Instance,Material,V,Color,cam){
   app.on('update',()=>{
     for(const m of models.values())m.hide()
     if(!xr.active||xr.session?.visibilityState==='hidden')return
-    let count=0
+    let count=0;xr.tourHands=[]
     const world=cam.parent.getWorldTransform()
     for(const {key,points} of samples){
       const p=points.map(v=>v&&world.transformPoint(v))
+      xr.tourHands.push({key,p})
       const n=p.filter(Boolean).length
       count+=n
       for(const [a,b] of links)if(p[a]&&p[b])app.drawLine(p[a],p[b],cyan,false)
@@ -142,6 +143,6 @@ export function attachHands(app,Mesh,Instance,Material,V,Color,cam){
       }catch(e){console.warn('Hand surface',e.message)}
     }
     peak=Math.max(peak,count)
-    if(xr.requireHands&&(!count||performance.now()-since<12000))hud(samples.length,count)
+    if(xr.requireHands&&(performance.now()-since<5000))hud(samples.length,count)
   })
 }
