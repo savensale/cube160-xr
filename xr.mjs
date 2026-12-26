@@ -15,7 +15,10 @@ export function install(view,cam,grid,V,Color,prepare,restore){
   const el=id=>document.getElementById(id)
   const guide=el('guide'),enter=el('enter'),status=el('status')
   const lite=new URLSearchParams(globalThis.location?.search).get('lite')==='1'
-  el('model').textContent=lite?'Lite · 850 тыс.':'Full · 2 млн'
+  const spirula=document.body?.dataset?.tour==='spirula'
+  el('model').textContent=lite?'Lite · 850 тыс.':spirula?'Full · 1,50 млн':'Full · 2 млн'
+  const other=el('other')
+  if(other)other.href=(spirula?'./':'spirula.html')+'?lite='+(lite?1:0)+'&v=7'
   el('swap').href=lite?'?lite=0':'?lite=1'
   el('swap').textContent=lite?'Открыть Full · больше деталей':'Открыть Lite · быстрее'
   el('scale').value=lite?'0.58':'0.72'

@@ -1,5 +1,5 @@
 export async function download(model,label){
-  const total=model==='lite.sog'?10611586:24408653
+  const total={"room.sog":24408653,"lite.sog":10611586,"spirula.sog":22258091,"spirula-lite.sog":11278132}[model]
   let loaded=0,parts=[]
   for(let n=0;n<3;n++){
     const abort=new AbortController()
