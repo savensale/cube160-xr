@@ -21,13 +21,18 @@ export function install(view,cam,grid,V,Color,prepare,restore){
     enter.disabled=true
     const ok=await navigator.xr?.isSessionSupported('immersive-vr').catch(()=>false)
     status.textContent=ok?'Оставайтесь внутри границ игровой зоны.':'Откройте ссылку в браузере шлема с поддержкой WebXR.'
-    enter.disabled=!ok
+    enter.disabled=el("hands").disabled=!ok
   }
-  enter.onclick=async()=>{
+  el('hands').onclick=()=>start(true)
+  enter.onclick=()=>start(false)
+  async function start(hands){
+    if(!xr)return
+    xr.requireHands=hands
+    el('hands').disabled=true
     enter.disabled=true
     try{await view.startXR('vr');guide.close()}
-    catch(e){status.textContent='Не удалось войти в VR. '+e.message}
-    finally{enter.disabled=false}
+    catch(e){status.textContent=(hands?'Браузер не включил отслеживание рук. Проверьте разрешения и режим рук в Pico. ':'Не удалось войти в VR. ')+e.message}
+    finally{enter.disabled=el('hands').disabled=false}
   }
   if(!xr)return
   const pos=(x,y,z)=>new V(x,y,z),mint=new Color(.18,1,.75),red=new Color(1,.17,.08)

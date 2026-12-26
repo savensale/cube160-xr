@@ -51,7 +51,7 @@ export function geometry(){
   }
   return build
 }
-export function attachHands(app,Mesh,Instance,Material){
+export function attachHands(app,Mesh,Instance,Material,V,Color,cam){
   const models=new Map(),xr=app.xr
   const layer=app.scene.layers.getLayerById(0)
   function create(){
@@ -76,18 +76,72 @@ export function attachHands(app,Mesh,Instance,Material){
       dispose(){if(instance){layer.removeMeshInstances([instance]);instance.destroy()}mat.destroy()}
     }
   }
-  xr.on('end',()=>{for(const m of models.values())m.dispose();models.clear()})
+  const names=['wrist']
+  for(const finger of ['thumb','index-finger','middle-finger','ring-finger','pinky-finger']){
+    for(const segment of ['metacarpal','phalanx-proximal','phalanx-intermediate','phalanx-distal','tip']){
+      if(finger==='thumb'&&segment==='phalanx-intermediate')continue
+      names.push(finger+'-'+segment)
+    }
+  }
+  const glyph={H:'bcefg',J:'bcde',0:'abcdef',1:'bc',2:'abdeg',3:'abcdg',4:'bcfg',5:'acdfg',6:'acdefg',7:'abc',8:'abcdefg',9:'abcdfg'}
+  const lines={a:[0,0,1,0],b:[1,0,1,1],c:[1,1,1,2],d:[0,2,1,2],e:[0,1,0,2],f:[0,0,0,1],g:[0,1,1,1]}
+  function hud(n,j){
+    const c=j?new Color(.25,1,.75):new Color(1,.68,.22)
+    const m=cam.getWorldTransform()
+    const point=(x,y)=>m.transformPoint(new V((x-4.5)*.012,-.13-y*.012,-.68))
+    let i=0
+    for(const char of 'H'+n+' J'+String(j).padStart(2,'0')){
+      for(const token of glyph[char]||''){
+        const [x,y,u,v]=lines[token]
+        app.drawLine(point(i+x,y),point(i+u,v),c,false)
+      }
+      i+=1.55
+    }
+  }
+  let samples=[],peak=0,since=0
+  xr.on('start',()=>{peak=0;since=performance.now()})
+  xr.on('end',()=>{
+    document.getElementById('lastHands').textContent='Последний сеанс · суставов одновременно до '+peak+' из 50'
+    samples=[]
+    for(const m of models.values())m.dispose()
+    models.clear()
+  })
+  xr.on('update',frame=>{
+    samples=[]
+    if(!frame?.session||frame.session.visibilityState==='hidden')return
+    for(const source of frame.session.inputSources){
+      if(!source.hand)continue
+      const points=names.map(name=>{
+        const space=source.hand.get(name)
+        if(!space)return null
+        try{
+          const pose=frame.getJointPose?.(space,xr._referenceSpace)??frame.getPose?.(space,xr._referenceSpace)
+          if(!pose)return null
+          const {x,y,z}=pose.transform.position
+          return new V(x,y,z)
+        }catch{return null}
+      })
+      samples.push({key:source.handedness,points})
+    }
+  })
+  const cyan=new Color(.2,1,.85)
   app.on('update',()=>{
     for(const m of models.values())m.hide()
-    if(!xr.active||!layer||xr.session?.visibilityState==='hidden')return
-    for(const source of xr.input.inputSources){
-      const h=source.hand
-      if(!h?.tracking||h.joints.length!==25)continue
-      const p=h.joints.map(j=>j.getPosition())
-      if(p.some(v=>!v||!Number.isFinite(v.x+v.y+v.z)))continue
-      const key=source.handedness
-      if(!models.has(key))models.set(key,create())
-      models.get(key).draw(p)
+    if(!xr.active||xr.session?.visibilityState==='hidden')return
+    let count=0
+    const world=cam.parent.getWorldTransform()
+    for(const {key,points} of samples){
+      const p=points.map(v=>v&&world.transformPoint(v))
+      const n=p.filter(Boolean).length
+      count+=n
+      for(const [a,b] of links)if(p[a]&&p[b])app.drawLine(p[a],p[b],cyan,false)
+      if(n!==25||!layer)continue
+      try{
+        if(!models.has(key))models.set(key,create())
+        models.get(key).draw(p)
+      }catch(e){console.warn('Hand surface',e.message)}
     }
+    peak=Math.max(peak,count)
+    if(xr.requireHands&&(!count||performance.now()-since<12000))hud(samples.length,count)
   })
 }
