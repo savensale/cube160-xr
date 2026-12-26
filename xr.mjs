@@ -14,6 +14,12 @@ export function install(view,cam,grid,V,Color,prepare,restore){
   const app=view.app,xr=app.xr,rig=cam.parent
   const el=id=>document.getElementById(id)
   const guide=el('guide'),enter=el('enter'),status=el('status')
+  const lite=new URLSearchParams(globalThis.location?.search).get('lite')==='1'
+  el('model').textContent=lite?'Lite · 850 тыс.':'Full · 2 млн'
+  el('swap').href=lite?'?lite=0':'?lite=1'
+  el('swap').textContent=lite?'Открыть Full · больше деталей':'Открыть Lite · быстрее'
+  el('scale').value=lite?'0.58':'0.72'
+  el('fps').checked=lite
   let mirrors=false,active=false,held=null,latch=false,heading=0
   el('back').onclick=()=>guide.close()
   el('vr').onclick=async()=>{
@@ -29,6 +35,8 @@ export function install(view,cam,grid,V,Color,prepare,restore){
   async function start(hands){
     if(!xr)return
     xr.requireHands=hands
+    xr.tourScale=Number(el('scale').value)
+    xr.showRate=el('fps').checked
     el('hands').disabled=true
     enter.disabled=true
     try{await view.startXR('vr');guide.close()}
