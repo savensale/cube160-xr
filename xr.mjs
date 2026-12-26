@@ -41,7 +41,7 @@ export function install(view,cam,grid,V,Color,prepare,restore){
     active=true;latch=false;held=null
   })
   xr.on('end',()=>{active=false;held=null;if(mirrors)restore()})
-  const right=()=>xr.input.inputSources.find(s=>s.handedness==='right'&&s.targetRayMode==='tracked-pointer')
+  const right=()=>xr.input.inputSources.find(s=>!s.hand&&s.handedness==='right'&&s.targetRayMode==='tracked-pointer')
   const target=s=>aim(grid,s.getOrigin(),s.getDirection())
   xr.input.on('selectstart',s=>{if(active&&s===right())held=s})
   xr.input.on('remove',s=>{if(s===held)held=null})
