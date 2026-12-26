@@ -23287,7 +23287,7 @@ if(document.body.dataset.tour==="spirula"){
     if(!pinched)return move(e)
     if(points.size!==2)return
     const next=distance()
-    _m=Math.min(2,Math.max(.78,_m*next/last))
+    _m=Math.min(2,Math.max(.5,_m*next/last))
     last=next
   }
   function finish(e){
