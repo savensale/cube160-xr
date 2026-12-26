@@ -1,7 +1,7 @@
 import {gestures} from './gestures.mjs?v=4'
 // PlayCanvas scene uses Z up. Map coordinates are -worldX, -worldY.
 export function free(grid,x,y){
-  const u=Math.floor(90-x*20),v=Math.floor(90+y*20)
+  const k=grid.k||20,u=Math.floor(90-x*k),v=Math.floor(90+y*k)
   return u>=0&&u<180&&v>=0&&v<180&&!!grid[u+180*v]
 }
 export function aim(grid,o,d){
@@ -60,9 +60,10 @@ export function install(view,cam,grid,V,Color,prepare,restore,m60=false){
     })
   }
   const pos=(x,y,z)=>new V(x,y,z),mint=new Color(.18,1,.75),red=new Color(1,.17,.08)
-  const local=p=>m60?new V(p.x+9.5,-p.z,p.y-.32):p
+  const cx=grid.cx??-9.5,cz=grid.cz??0,floor=grid.floor??.32
+  const local=p=>m60?new V(p.x-cx,cz-p.z,p.y-floor):p
   const dir=p=>m60?new V(p.x,-p.z,p.y):p
-  const scene=p=>m60?new V(p.x-9.5,p.z+.32,-p.y):p
+  const scene=p=>m60?new V(p.x+cx,p.z+floor,cz-p.y):p
   const orient=()=>{rig.setEulerAngles(m60?0:90,0,0);rig.rotateLocal(0,heading,0)}
   const move=(x,y)=>{const p=local(cam.getPosition());if(m60)rig.translate(x-p.x,0,p.y-y);else rig.translate(x-p.x,y-p.y,0)}
   xr.on('start',()=>{
@@ -70,7 +71,7 @@ export function install(view,cam,grid,V,Color,prepare,restore,m60=false){
     const [x,y,,yaw]=prepare()
     if(m60)calibrate=Number(el("eyeHeight")?.value??1.53)
     heading=180-yaw*180/Math.PI
-    if(m60)rig.setPosition(-x-9.5,.32,y);else rig.setPosition(-x,-y,0);orient()
+    if(m60)rig.setPosition(cx-x,floor,cz+y);else rig.setPosition(-x,-y,0);orient()
     active=true;latch=false;held=null
   })
   xr.on('end',()=>{active=false;held=null;if(mirrors)restore()})

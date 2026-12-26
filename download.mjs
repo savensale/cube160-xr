@@ -1,5 +1,5 @@
 export async function download(model,label){
-  const total={"room.m60k.sog":23073244,"m60-lite.sog":10672471,"room.sog":24408653,"lite.sog":10611586,"spirula.sog":22258091,"spirula-lite.sog":11278132}[model]
+  const total={"mone.sog":21750765,"room.m60k.sog":23073244,"m60-lite.sog":10672471,"room.sog":24408653,"lite.sog":10611586,"spirula.sog":22258091,"spirula-lite.sog":11278132}[model]
   let loaded=0,parts=[]
   for(let n=0;n<3;n++){
     const abort=new AbortController()
