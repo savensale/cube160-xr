@@ -1,0 +1,91 @@
+// PlayCanvas scene uses Z up. Map coordinates are -worldX, -worldY.
+export function free(grid,x,y){
+  const u=Math.floor(90-x*20),v=Math.floor(90+y*20)
+  return u>=0&&u<180&&v>=0&&v<180&&!!grid[u+180*v]
+}
+export function aim(grid,o,d){
+  const t=d.z<-.01 ? (0.025-o.z)/d.z : Infinity
+  const reach=t>0?Math.min(t,8):2
+  const x=o.x+d.x*reach,y=o.y+d.y*reach,z=o.z+d.z*reach
+  return {x,y,z,ok:t>0&&t<=8&&free(grid,x,y)}
+}
+export function install(view,cam,grid,V,Color,prepare,restore){
+  const app=view.app,xr=app.xr,rig=cam.parent
+  const el=id=>document.getElementById(id)
+  const guide=el('guide'),enter=el('enter'),status=el('status')
+  let mirrors=false,active=false,held=null,latch=false,heading=0
+  el('back').onclick=()=>guide.close()
+  el('vr').onclick=async()=>{
+    guide.showModal()
+    status.textContent='Проверяю WebXR…'
+    enter.disabled=true
+    const ok=await navigator.xr?.isSessionSupported('immersive-vr').catch(()=>false)
+    status.textContent=ok?'Оставайтесь внутри границ игровой зоны.':'Откройте ссылку в браузере шлема с поддержкой WebXR.'
+    enter.disabled=!ok
+  }
+  enter.onclick=async()=>{
+    enter.disabled=true
+    try{await view.startXR('vr');guide.close()}
+    catch(e){status.textContent='Не удалось войти в VR. '+e.message}
+    finally{enter.disabled=false}
+  }
+  if(!xr)return
+  const pos=(x,y,z)=>new V(x,y,z),mint=new Color(.18,1,.75),red=new Color(1,.17,.08)
+  const orient=()=>{rig.setEulerAngles(90,0,0);rig.rotateLocal(0,heading,0)}
+  const move=(x,y)=>{const p=cam.getPosition();rig.translate(x-p.x,y-p.y,0)}
+  xr.on('start',()=>{
+    mirrors=el('mirror').classList.contains('on')
+    const [x,y,,yaw]=prepare()
+    heading=180-yaw*180/Math.PI
+    rig.setPosition(-x,-y,0);orient()
+    active=true;latch=false;held=null
+  })
+  xr.on('end',()=>{active=false;held=null;if(mirrors)restore()})
+  const right=()=>xr.input.inputSources.find(s=>s.handedness==='right'&&s.targetRayMode==='tracked-pointer')
+  const target=s=>aim(grid,s.getOrigin(),s.getDirection())
+  xr.input.on('selectstart',s=>{if(active&&s===right())held=s})
+  xr.input.on('remove',s=>{if(s===held)held=null})
+  xr.input.on('selectend',s=>{
+    if(!active||!held||held!==s)return
+    held=null
+    if(s!==right()||xr.session?.visibilityState==='hidden')return
+    const p=target(s)
+    if(p.ok)move(p.x,p.y)
+  })
+  const line=(a,b,c)=>app.drawLine(a,b,c,false)
+  app.on('update',dt=>{
+    if(!active)return
+    const s=right()
+    if(!s||xr.session?.visibilityState==='hidden'){held=null;return}
+    if(held===s){
+      const o=s.getOrigin(),p=target(s),c=p.ok?mint:red
+      line(o,pos(p.x,p.y,p.z),c)
+      if(!p.ok){
+        for(const k of [-1,1])line(pos(p.x-.09,p.y-.09*k,p.z-.05),pos(p.x+.09,p.y+.09*k,p.z+.05),red)
+        return
+      }
+      for(const r of [.135,.15,.165]){
+        let a=pos(p.x+r,p.y,p.z)
+        for(let i=1;i<=32;i++){
+          const b=pos(p.x+r*Math.cos(i*Math.PI/16),p.y+r*Math.sin(i*Math.PI/16),p.z)
+          line(a,b,c);a=b
+        }
+      }
+      return
+    }
+    const a=s.gamepad?.axes
+    if(!a||a.length<2)return
+    const h=a[a.length-2],v=a[a.length-1],{x,y}=cam.getPosition()
+    if(Math.abs(h)<.32)latch=false
+    if(Math.abs(h)>.67&&Math.abs(h)>Math.abs(v)){
+      if(!latch){heading-=30*Math.sign(h);orient();move(x,y);latch=true}
+      return
+    }
+    if(Math.abs(v)<.25)return
+    const f=cam.forward,len=Math.hypot(f.x,f.y)
+    if(len<.1)return
+    const scale=-Math.sign(v)*(Math.abs(v)-.25)*Math.min(dt,.05)/len
+    const nx=x+scale*f.x,ny=y+scale*f.y
+    if(free(grid,nx,ny))move(nx,ny)
+  })
+}
