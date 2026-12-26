@@ -67,7 +67,7 @@ export function install(view,cam,grid,V,Color,prepare,restore,m60=false){
   const orient=()=>{rig.setEulerAngles(m60?0:90,0,0);rig.rotateLocal(0,heading,0)}
   const move=(x,y)=>{const p=local(cam.getPosition());if(m60)rig.translate(x-p.x,0,p.y-y);else rig.translate(x-p.x,y-p.y,0)}
   xr.on('start',()=>{
-    mirrors=!m60&&el('mirror').classList.contains('on')
+    mirrors=!m60&&!spirula&&el('mirror').classList.contains('on')
     const [x,y,,yaw]=prepare()
     if(m60)calibrate=Number(el("eyeHeight")?.value??1.53)
     heading=180-yaw*180/Math.PI
