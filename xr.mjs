@@ -47,6 +47,18 @@ export function install(view,cam,grid,V,Color,prepare,restore,m60=false){
     finally{enter.disabled=el('hands').disabled=false}
   }
   if(!xr)return
+  let calibrate=false
+  if(m60){
+    xr.tourOwnFloor=true
+    // XR update follows a valid viewer pose. Keep subsequent head motion 1:1.
+    xr.on('update',()=>{
+      if(!active||!calibrate)return
+      const measured=cam.getLocalPosition().y
+      if(!Number.isFinite(measured))return
+      rig.translate(0,calibrate-measured,0)
+      calibrate=false
+    })
+  }
   const pos=(x,y,z)=>new V(x,y,z),mint=new Color(.18,1,.75),red=new Color(1,.17,.08)
   const local=p=>m60?new V(p.x+9.5,-p.z,p.y-.32):p
   const dir=p=>m60?new V(p.x,-p.z,p.y):p
@@ -56,6 +68,7 @@ export function install(view,cam,grid,V,Color,prepare,restore,m60=false){
   xr.on('start',()=>{
     mirrors=!m60&&el('mirror').classList.contains('on')
     const [x,y,,yaw]=prepare()
+    if(m60)calibrate=Number(el("eyeHeight")?.value??1.53)
     heading=180-yaw*180/Math.PI
     if(m60)rig.setPosition(-x-9.5,.32,y);else rig.setPosition(-x,-y,0);orient()
     active=true;latch=false;held=null

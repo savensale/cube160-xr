@@ -1,5 +1,5 @@
 import {download} from './download.mjs?v=m60'
-import {install,free} from './xr.mjs?v=m60'
+import {install,free} from './xr.mjs?v=m602'
 export async function start(create,settings,attach,Mesh,Instance,Material,V,Color){
  const el=id=>document.getElementById(id)
  const lite=new URLSearchParams(location.search).get('lite')==='1'
