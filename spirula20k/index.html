@@ -1,0 +1,49 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no">
+<title>Spirula 20k RGB · Гостиная · PlayCanvas</title>
+<link rel="stylesheet" href="app.css"><style>#engine{position:fixed;inset:0;pointer-events:none}#scene{touch-action:none}#loading{text-align:center;padding:20px;z-index:10}
+*{box-sizing:border-box}body{margin:0;background:#191716;color:white;font:14px system-ui;overflow:hidden;user-select:none;touch-action:none}
+#scene, #labels{position:fixed;inset:0;width:100%;height:100%;cursor:grab}#labels{pointer-events:none}
+#labels button{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:21px;height:21px;padding:0;background:#fff2df;border:5px solid #bc9159b0;box-shadow:0 0 0 5px #ffe2b531,0 1px 8px #0005}
+header,footer{position:fixed;left:20px;right:20px;display:flex;align-items:center;gap:7px;pointer-events:none}
+header{top:20px}footer{bottom:20px;align-items:end}button,.glass{pointer-events:auto;background:#201e1ac7;backdrop-filter:blur(14px);border:1px solid #ffffff24;color:white;box-shadow:0 3px 14px #0001;border-radius:12px;padding:12px 16px;font:inherit}
+button{cursor:pointer}button:hover,button.on{color:#29231d;background:#f7d8ac}
+strong{margin-right:auto;letter-spacing:.04em}#map{width:148px;height:148px;padding:6px;cursor:pointer;margin-right:auto}#help{font-size:12px;color:#fffc}
+#loading{position:fixed;inset:0;display:grid;place-content:center;background:#211e19;font-size:17px}
+#card{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);max-width:85vw;text-align:center;line-height:1.55}
+#pad{display:none;position:fixed;width:94px;height:94px;left:22px;bottom:24px;border-radius:60px;background:#fff2;border:1px solid #fff8;place-items:center}
+#pad i{background:#fffd;border-radius:50%;width:36px;height:36px}
+@media(pointer:coarse){#pad{display:grid}#map{position:fixed;left:15px;top:76px;width:96px;height:96px}#help{display:none}footer{justify-content:end}}
+@media(max-width:750px){header,footer{left:10px;right:10px}button,.glass{padding:10px 9px;font-size:12px}#help{display:none}#map{width:94px;height:94px}#card{width:70vw;bottom:140px}}
+@media(max-width:490px){header strong{display:none}header{justify-content:center;gap:4px}header button{padding:10px 8px}#map{top:68px}}
+@media(pointer:coarse){#pad{bottom:max(28px,env(safe-area-inset-bottom))}footer{bottom:max(24px,env(safe-area-inset-bottom))}header{top:max(12px,env(safe-area-inset-top))}}#scene{overflow:hidden}#loading{background:linear-gradient(150deg,#2c2823,#151312)}#loading:before{content:'ГОСТИНАЯ   /   360°';font-size:11px;letter-spacing:3px;color:#edc796;margin-bottom:16px}
+@media(max-width:680px){header strong{display:none}header{justify-content:center;gap:4px}header button{padding:9px 7px;font-size:12px}}#vr{background:#f6d29b;color:#271c0c;font-weight:650}#guide{position:fixed;inset:0;margin:auto;z-index:20;width:min(410px,92vw);padding:24px;border:1px solid #fff3;border-radius:20px;background:#1f201f;color:#fff;line-height:1.55}#guide::backdrop{background:#0b0c0ecc}#guide h2{margin:0}#enter{background:#96efd1;color:#102926}#enter:disabled{opacity:.55}#status{color:#f3c997}#guide button{margin:4px} @media(max-width:600px){#mirror{display:none}}
+#guide{max-height:94vh;overflow:auto;touch-action:pan-y;width:min(520px,94vw);padding:18px}#guide p{margin:8px 0;font-size:13px}#guide h2{font-size:20px}#guide select,#swap{color:#92e9d1;background:#192928;border:1px solid #49766c;padding:7px;border-radius:8px}#guide label{font-size:14px}#swap{display:inline-block;text-decoration:none}#guide input{accent-color:#96efd1}#guide section{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+@media(pointer:coarse){#loading::after{content:"Щипок — зум · Двойное — перейти";display:block;margin-top:16px;font-size:13px;color:#f6d29b}}
+#swap,#swap+p{display:none!important}</style>
+<body data-tour="spirula"><div id="engine"></div><div id="scene"></div><div id="labels"></div>
+<dialog id="guide"><h2>Spirula 20k RGB · VR <span id="model"></span></h2>
+<section><label>Рендер <select id="scale"><option value="0.48">48% · Быстро</option><option value="0.58">58% · Баланс</option><option value="0.72">72% · Исходный</option></select></label><label><input id="fps" type="checkbox"> FPS</label></section>
+<a href="?lite=1" id="swap">Открыть Lite</a><p>Смена модели перезагрузит тур. <a id="other" href="./" style="color:#f6d29b">Сравнить с Cube160</a></p><p><b>Руки · v7</b> — включите отслеживание рук в шлеме, положите контроллер и поднимите ладони. Направьте прямой указательный палец на пол. Увидев бирюзовое кольцо, коснитесь большим пальцем указательного. Разведите пальцы перед следующим прыжком.</p><p><b>Контроллер в любой руке</b><br>Курок — зажмите и направьте луч на пол. Отпустите на бирюзовом кольце, чтобы переместиться. Красный крест отменяет переход.</p><p><b>Стик</b> — вперёд и назад для ходьбы, в стороны для поворота на 30°.</p><p>FPS показывает частоту кадров приложения в шлеме.</p><p id="lastHands"></p><p id="status" role="status"></p><button id="hands" disabled style="background:#96efd1;color:#102926">VR с руками</button><button id="enter" disabled>Обычный VR</button><button id="back">Назад</button></dialog>
+<header><button id="vr">◈ VR</button><strong class="glass">Гостиная · Spirula 20k RGB</strong><button id="tour">▶　Экскурсия</button><button id="details" class="on">Детали</button><button id="full" aria-label="На весь экран">⛶</button></header>
+<footer><canvas class="glass" id="map" width="270" height="270" title="Выберите место на плане"></canvas><span class="glass" id="help">WASD — идти　·　Колесо — зум　·　Тяните для осмотра　·　Клик — перейти</span><button id="home">К началу</button></footer>
+<div id="pad"><i></i></div><div class="glass" id="card" hidden></div>
+<div id="loading">Запускаю просмотрщик · v7…</div>
+<div id="rescue" style="position:fixed;left:0;right:0;bottom:12%;text-align:center;z-index:11" hidden><button onclick="location.reload()">Повторить</button> <a style="color:white" href="?lite=0&v=6">Открыть Full</a></div>
+<script>
+const splash=document.getElementById('loading'),rescue=document.getElementById('rescue')
+window.tourError=function(e){
+ if(splash.style.display==='none')return
+ splash.textContent='Ошибка · '+String(e.message||e).slice(0,160)
+ rescue.hidden=false
+}
+window.addEventListener('error',function(e){if(e.message)window.tourError(e)})
+window.addEventListener('unhandledrejection',function(e){window.tourError(e.reason||'WebGL')})
+const watch=setInterval(function(){
+ if(splash.style.display==='none'){rescue.hidden=true;clearInterval(watch)}
+},400)
+setTimeout(function(){if(splash.style.display!=='none')rescue.hidden=false},15000)
+</script>
+<script type="module" src="app.js?v=sharp20" onerror="tourError('Не загрузился модуль просмотра')"></script></html>
+
+
