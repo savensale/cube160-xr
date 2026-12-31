@@ -62,9 +62,14 @@ body #loading:before{content:'LICHTFELD    /    POINT STUDY';color:#ffcb98;lette
 </style>
 <canvas id="cloud" aria-hidden="true"></canvas>
 <button id="statsBtn">Статистика</button>
-<div class="glass" hidden id="panelStats"><div id="metrics"></div><label><input id="only" type="checkbox"> Preview only · точки</label><small>Облако доступно вне VR</small></div>
+<div class="glass" hidden id="panelStats"><div id="metrics"></div><label><input id="only" type="checkbox"> Preview only · точки</label><label><input id="adaptive" type="checkbox"> Адаптивное сглаживание</label><small>Облако доступно вне VR</small></div>
+<script>
+const smoothBox=document.querySelector('#adaptive')
+window.tourAdaptive=smoothBox.checked=url.searchParams.has('smooth')?url.searchParams.get('smooth')==='1':picker.value!=='sog'&&!url.searchParams.has('legacy')
+smoothBox.onchange=()=>{url.searchParams.set('smooth',smoothBox.checked?'1':'0');location.assign(url)}
+</script>
 <script type="module" src="cloud.mjs?v=sh2"></script>
 
-<script type="module" src="app.js?v=sh2" onerror="tourError('Не загрузился модуль просмотра')"></script></html>
+<script type="module" src="app.js?v=gpu3" onerror="tourError('Не загрузился модуль просмотра')"></script></html>
 
 
