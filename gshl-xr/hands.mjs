@@ -90,9 +90,9 @@ export function attachHands(app,Mesh,Instance,Material,V,Color,cam){
   function hud(n,j,rate,aa=false){
     const c=j?new Color(.25,1,.75):new Color(1,.68,.22)
     const m=cam.getWorldTransform()
-    const point=(x,y)=>m.transformPoint(new V((x-(aa?2.8:4.5))*.012,(aa?-.075:-.13)-y*.012,-.68))
+    const point=(x,y)=>m.transformPoint(new V((x-(aa?2.8:7.3))*.012,(aa?-.075:-.13)-y*.012,-.68))
     let i=0
-    for(const char of aa?'AA '+xr.aaLevel:rate?'FPS '+rate:'H'+n+' J'+String(j).padStart(2,'0')){
+    for(const char of aa?'AA '+xr.aaLevel:rate?'FPS '+rate+'  '+Math.round(xr.tourScale*100):'H'+n+' J'+String(j).padStart(2,'0')){
       for(const token of glyph[char]||''){
         const [x,y,u,v]=lines[token]
         app.drawLine(point(i+x,y),point(i+u,v),c,false)

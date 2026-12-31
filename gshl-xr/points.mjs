@@ -89,7 +89,7 @@ export function installPoints(app,Mesh,Instance,Shader,blend,cam){
  let instance,active=false,held=false,intro=false,points=false,time=0,value=0
  mix.setValue(0)
  function set(v){
-  value=v;mix.setValue(v)
+  value=v;xr.cloudVisible=v>0;mix.setValue(v)
   pulse[2]=v
   app.renderNextFrame=true
  }

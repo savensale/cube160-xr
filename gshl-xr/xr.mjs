@@ -21,7 +21,7 @@ export function install(view,cam,grid,V,Color,prepare,restore,m60=false){
   if(other)other.href=((spirula||m60)?'./':'spirula.html')+'?lite='+(lite?1:0)+'&v=7'
   el('swap').href=lite?'?lite=0':'?lite=1'
   el('swap').textContent=lite?'Открыть Full · больше деталей':'Открыть Lite · быстрее'
-  el('scale').value=lite?'0.58':'0.72'
+  setupResolution(app,xr,el('scale'))
   setupAA(app,xr,el('vrAA'),el('scale'))
   el('fps').checked=true;el('model').textContent=document.querySelector('#codec').selectedOptions[0].textContent
   let mirrors=false,active=false,held=null,latch=false,heading=0
@@ -39,7 +39,7 @@ export function install(view,cam,grid,V,Color,prepare,restore,m60=false){
   async function start(hands){
     if(!xr)return
     xr.requireHands=hands
-    xr.tourScale=Number(el('scale').value)
+    xr.tourScale=Number(el('scale').value)||.72
     xr.showRate=el('fps').checked
     el('hands').disabled=true
     enter.disabled=true
@@ -147,10 +147,10 @@ export function setupAA(app,xr,menu,scale){
   let active=false,held=false
   try{
     menu.value=localStorage.getItem('tourAA')??'2'
-    scale.value=localStorage.getItem('tourRender')??scale.value
+
   }catch{menu.value='2'}
   if(!menu.value)menu.value='2'
-  if(!scale.value)scale.value='0.72'
+
   function apply(){
     xr.aaLevel=Number(menu.value)
     filter.setValue(active?levels[xr.aaLevel]:desktop)
@@ -158,7 +158,7 @@ export function setupAA(app,xr,menu,scale){
     app.renderNextFrame=true
   }
   menu.onchange=()=>{apply();try{localStorage.setItem('tourAA',menu.value)}catch{}}
-  scale.onchange=()=>{try{localStorage.setItem('tourRender',scale.value)}catch{}}
+
   apply()
   xr.on('start',()=>{active=true;held=false;apply()})
   xr.on('end',()=>{active=false;apply()})
@@ -171,5 +171,58 @@ export function setupAA(app,xr,menu,scale){
       menu.onchange()
     }
     held=down
+  })
+}
+
+export function nextScale(scale,fps,fast){
+  const steps=[.48,.53,.58,.64,.72,.78,.85,.92,1]
+  const i=steps.indexOf(scale)
+  if(fps<28)return steps[Math.max(0,i-(fps<23?2:1))]
+  if(fps>36&&fast>=3)return steps[Math.min(steps.length-1,i+1)]
+  return scale
+}
+function setupResolution(app,xr,input){
+  const buttons=[...document.querySelectorAll('#resModes button')]
+  function choose(v){
+    input.value=buttons.some(b=>b.dataset.scale===v)?v:'auto'
+    for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.scale===input.value))
+  }
+  choose('auto')
+  try{choose(localStorage.getItem('xrResolution1'))}catch{}
+  for(const b of buttons)b.onclick=()=>{
+    choose(b.dataset.scale)
+    try{localStorage.setItem('xrResolution1',input.value)}catch{}
+  }
+  let since=0,frames=0,fast=0,auto=false,wasCloud=false
+  function reset(ms){since=performance.now()+ms;frames=0}
+  xr.on('start',()=>{auto=input.value==='auto';fast=0;wasCloud=false;reset(4300)})
+  xr.on('end',()=>{auto=false})
+  xr.on('update',()=>{
+    if(!auto||!xr.session)return
+    if(xr.cloudVisible||xr.session.visibilityState!=='visible'){
+      fast=0;wasCloud=true;return
+    }
+    if(wasCloud){reset(1100);wasCloud=false}
+    const now=performance.now()
+    if(now<since)return
+    if(frames===0)since=now
+    frames++
+    if(now-since<2300)return
+    const fps=(frames-1)*1000/(now-since)
+    fast=fps>36?fast+1:0
+    const next=nextScale(xr.tourScale,fps,fast)
+    reset(0)
+    if(next===xr.tourScale)return
+    fast=0;reset(1700)
+    const session=xr.session
+    // Rebuild the XR layer between frames, never during an eye draw.
+    setTimeout(()=>{
+      if(!auto||xr.session!==session||xr.cloudVisible)return
+      try{
+        xr.framebufferScaleFactor=next
+        xr.tourScale=next
+        app.renderNextFrame=true
+      }catch(err){auto=false;console.warn('XR scale unavailable',err)}
+    },0)
   })
 }
