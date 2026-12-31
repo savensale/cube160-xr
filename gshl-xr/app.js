@@ -1,4 +1,4 @@
-import {installPoints} from './points.mjs?v=2';
+import {installPoints} from './points.mjs?v=3';
 import {download} from "./download.mjs?v=sh2";
 import {install} from "./xr.mjs?v=raw1";
 import {attachHands} from "./hands.mjs?v=5";

@@ -1,10 +1,10 @@
 const vertexGLSL=`
-attribute vec3 vertex_position;
+layout(location=0) in vec3 vertex_position;
 uniform mat4 matrix_viewProjection;
 uniform vec3 pulse;
 uniform vec3 headPos,headRight,headUp;
-varying vec2 disc;
-varying vec4 tint;
+out vec2 disc;
+out vec4 tint;
 void main(){
  vec3 p=vertex_position;
  float h=fract(sin(dot(p,vec3(73.17,12.4,81.3)))*4153.2);
@@ -25,48 +25,80 @@ void main(){
  tint=vec4(c+.36*band,pulse.z*(.6+.4*h)*smoothstep(.38,.78,dist)*clamp(1.5-dist*.13,.24,1.));
 }`
 const fragmentGLSL=`
-varying vec4 tint;
-varying vec2 disc;
+in vec4 tint;
+in vec2 disc;
 void main(){
  float r=length(disc)*.5;
  if(r>.5)discard;
- gl_FragColor=vec4(tint.rgb,tint.a*(1.-smoothstep(.27,.5,r)));
+ pixel=vec4(tint.rgb,tint.a*(1.-smoothstep(.27,.5,r)));
 }`
+export function makeStereo(gl,raw){
+ const program=gl.createProgram()
+ for(const [kind,src] of [[gl.VERTEX_SHADER,vertexGLSL],[gl.FRAGMENT_SHADER,'out vec4 pixel;'+fragmentGLSL]]){
+  const shader=gl.createShader(kind)
+  gl.shaderSource(shader,'#version 300 es\nprecision highp float;\n'+src)
+  gl.compileShader(shader)
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
+  gl.attachShader(program,shader);gl.deleteShader(shader)
+ }
+ gl.linkProgram(program)
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+ const vao=gl.createVertexArray(),old=gl.getParameter(gl.VERTEX_ARRAY_BINDING),buffer=gl.getParameter(gl.ARRAY_BUFFER_BINDING)
+ gl.bindVertexArray(vao)
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+ gl.bufferData(gl.ARRAY_BUFFER,Float32Array.from(raw,(v,i)=>v/(i%3===2?55:-55)),gl.STATIC_DRAW)
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(0,1)
+ gl.bindVertexArray(old);gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
+ const [vp,pulse,pos,right,up]=['matrix_viewProjection','pulse','headPos','headRight','headUp'].map(k=>gl.getUniformLocation(program,k))
+ return (fb,views,m,animation)=>{
+  const get=k=>gl.getParameter(k)
+  const flags=[gl.BLEND,gl.DEPTH_TEST,gl.CULL_FACE,gl.STENCIL_TEST,gl.SCISSOR_TEST]
+  const enabled=flags.map(k=>gl.isEnabled(k))
+  const [target,prog,vertices,rect,scissor,mask,write,depth,src,dst,sa,da,eq,ea]=
+   [gl.DRAW_FRAMEBUFFER_BINDING,gl.CURRENT_PROGRAM,gl.VERTEX_ARRAY_BINDING,gl.VIEWPORT,gl.SCISSOR_BOX,gl.COLOR_WRITEMASK,gl.DEPTH_WRITEMASK,gl.DEPTH_FUNC,gl.BLEND_SRC_RGB,gl.BLEND_DST_RGB,gl.BLEND_SRC_ALPHA,gl.BLEND_DST_ALPHA,gl.BLEND_EQUATION_RGB,gl.BLEND_EQUATION_ALPHA].map(get)
+  try{
+   gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,fb)
+   gl.useProgram(program);gl.bindVertexArray(vao)
+   gl.disable(gl.CULL_FACE);gl.disable(gl.STENCIL_TEST);gl.enable(gl.SCISSOR_TEST)
+   gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD)
+   gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LEQUAL)
+   gl.uniform3fv(pulse,animation);gl.uniform3fv(pos,m.subarray(12,15))
+   gl.uniform3fv(right,m.subarray(0,3));gl.uniform3fv(up,m.subarray(4,7))
+   for(const v of views){
+    const {x,y,z,w}=v.viewport
+    gl.viewport(x,y,z,w);gl.scissor(x,y,z,w)
+    gl.clearBufferfv(gl.DEPTH,0,[1])
+    gl.uniformMatrix4fv(vp,false,v.projViewOffMat.data)
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,raw.length/3)
+   }
+  }finally{
+   gl.bindVertexArray(vertices);gl.useProgram(prog);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,target)
+   gl.viewport(...rect);gl.scissor(...scissor);gl.colorMask(...mask)
+   gl.depthMask(write);gl.depthFunc(depth);gl.blendFuncSeparate(src,dst,sa,da);gl.blendEquationSeparate(eq,ea)
+   flags.forEach((k,i)=>enabled[i]?gl.enable(k):gl.disable(k))
+  }
+ }
+}
 export function installPoints(app,Mesh,Instance,Shader,blend,cam){
- const axes=[new Float32Array(3),new Float32Array(3),new Float32Array(3)]
- const xr=app.xr,layer=app.scene.layers.getLayerById(0)
+ const xr=app.xr
  const mix=app.graphicsDevice.scope.resolve('tourCloudMix')
  const pulse=new Float32Array(3)
  let instance,active=false,held=false,intro=false,points=false,time=0,value=0
  mix.setValue(0)
  function set(v){
   value=v;mix.setValue(v)
-  if(instance){instance.visible=v>0; pulse[2]=v}
+  pulse[2]=v
   app.renderNextFrame=true
  }
  function start(){
   if(!instance)return
-  active=true;held=false;intro=true;points=false;time=0;set(1)
+  active=true;held=false;intro=true;points=false;time=0;set(0)
  }
  function end(){active=false;held=false;intro=false;points=false;set(0)}
  xr.on('start',start);xr.on('end',end)
  window.roomCloud.then(raw=>{
-  const count=raw.length/3,coords=new Float32Array(count*12),indices=new Uint32Array(count*6)
-  for(let i=0;i<count;i++){
-   const j=i*4,k=i*6
-   for(let v=0;v<4;v++){
-    const a=3*(j+v)
-    coords[a]=-raw[3*i]/55;coords[a+1]=-raw[3*i+1]/55;coords[a+2]=raw[3*i+2]/55
-   }
-   indices[k]=j;indices[k+1]=j+1;indices[k+2]=j+2
-   indices[k+3]=j+2;indices[k+4]=j+1;indices[k+5]=j+3
-  }
-  const mesh=new Mesh(app.graphicsDevice)
-  mesh.setPositions(coords);mesh.setIndices(indices);mesh.update()
-  const mat=new Shader({uniqueName:'RoomCloudXR',attributes:{vertex_position:'POSITION'},vertexGLSL,fragmentGLSL})
-  mat.blendType=blend;mat.depthWrite=true;mat.cull=0;mat.setParameter('pulse',pulse);mat.setParameter('headPos',axes[0]);mat.setParameter('headRight',axes[1]);mat.setParameter('headUp',axes[2]);mat.update()
-  instance=new Instance(mesh,mat,app.root);instance.cull=false;instance.visible=false
-  layer.addMeshInstances([instance])
+  instance=makeStereo(app.graphicsDevice.gl,raw)
   if(xr.active)start()
  }).catch(e=>console.warn('XR points unavailable',e))
  app.on('update',dt=>{
@@ -79,10 +111,16 @@ export function installPoints(app,Mesh,Instance,Shader,blend,cam){
   time+=Math.min(.06,dt)
   if(intro&&time>=2.6)intro=false
   if(!intro&&!points&&!value)return
-  const m=cam.getWorldTransform().data
-  axes[0].set(m.subarray(12,15));axes[1].set(m.subarray(0,3));axes[2].set(m.subarray(4,7))
   pulse[0]=intro?time:2;pulse[1]=time
   const step=Math.min(.06,dt)/(points?.5:1.05)
-  set(intro||points?Math.min(1,value+step):Math.max(0,value-step))
+  set(intro?1:points?Math.min(1,value+step):Math.max(0,value-step))
+ })
+
+ app.on('postrender',()=>{
+  if(!active||!value)return
+  const views=xr.views.list,fb=xr.session?.renderState?.baseLayer?.framebuffer
+  if(!fb||views.length!==2||views.some(v=>!v.viewport.z||!v.viewport.w)){end();return}
+  try{instance(fb,views,cam.getWorldTransform().data,pulse)}
+  catch(e){end();console.error(e)}
  })
 }
