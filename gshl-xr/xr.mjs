@@ -142,11 +142,11 @@ export function install(view,cam,grid,V,Color,prepare,restore,m60=false){
 
 export function setupAA(app,xr,menu,scale){
   const filter=app.graphicsDevice.scope.resolve('xrSmoothing')
-  const desktop=[window.tourAdaptive?.48:0,0]
+  const desktop=window.tourAdaptive&&window.modelPath==='Model_4662.sog'?[.95,.16]:[window.tourAdaptive?.48:0,0]
   const levels=[[0,0],[.48,0],[.95,.16],[1.55,.38]]
   let active=false,held=false
   try{
-    menu.value=localStorage.getItem('tourAA')??'2'
+    menu.value=localStorage.getItem('tourAA'+(window.modelPath==='Model_4662.sog'?'.4662':''))??'2'
 
   }catch{menu.value='2'}
   if(!menu.value)menu.value='2'
@@ -157,7 +157,7 @@ export function setupAA(app,xr,menu,scale){
     xr.aaUntil=performance.now()+2400
     app.renderNextFrame=true
   }
-  menu.onchange=()=>{apply();try{localStorage.setItem('tourAA',menu.value)}catch{}}
+  menu.onchange=()=>{apply();try{localStorage.setItem('tourAA'+(window.modelPath==='Model_4662.sog'?'.4662':''),menu.value)}catch{}}
 
   apply()
   xr.on('start',()=>{active=true;held=false;apply()})
@@ -188,10 +188,10 @@ function setupResolution(app,xr,input){
     for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.scale===input.value))
   }
   choose('auto')
-  try{choose(localStorage.getItem('xrResolution1'))}catch{}
+  try{choose(localStorage.getItem('xrResolution1'+(window.modelPath==='Model_4662.sog'?'.4662':'')))}catch{}
   for(const b of buttons)b.onclick=()=>{
     choose(b.dataset.scale)
-    try{localStorage.setItem('xrResolution1',input.value)}catch{}
+    try{localStorage.setItem('xrResolution1'+(window.modelPath==='Model_4662.sog'?'.4662':''),input.value)}catch{}
   }
   let since=0,frames=0,fast=0,auto=false,wasCloud=false
   function reset(ms){since=performance.now()+ms;frames=0}

@@ -30,7 +30,7 @@ strong{margin-right:auto;letter-spacing:.04em}#map{width:148px;height:148px;padd
 <small>Авто меняет масштаб от 48 до 100%. После FPS в шлеме показан масштаб в процентах.</small><br><label><input id="fps" type="checkbox"> FPS</label></section><label>Сглаживание <select id="vrAA"><option value="0">0 · Базовое</option><option value="1">1 · Лёгкое</option><option value="2">2 · Баланс</option><option value="3">3 · Мягкое</option></select></label><p id="status" role="status"></p><button id="hands" disabled style="background:#96efd1;color:#102926">VR с руками</button><button id="enter" disabled>Обычный VR</button><button id="back">Назад</button>
 <a href="?lite=1" id="swap">Открыть Lite</a><p>Смена модели перезагрузит тур. <a id="other" href="../" style="color:#f6d29b">Сравнить с Cube160</a> · <a href="../spirula60k/" style="color:#f6d29b">Spirula 60K</a></p><p><b>Руки · v7</b> — включите отслеживание рук в шлеме, положите контроллер и поднимите ладони. Направьте прямой указательный палец на пол. Увидев бирюзовое кольцо, коснитесь большим пальцем указательного. Разведите пальцы перед следующим прыжком.</p><p><b>Контроллер в любой руке</b><br>Курок — зажмите и направьте луч на пол. Отпустите на бирюзовом кольце, чтобы переместиться. Красный крест отменяет переход.</p>
 <p><b>A</b> — менять сглаживание в шлеме. Чем выше уровень, тем мягче мелкие детали.</p><p><b>B на правом контроллере</b> — переключение между точками и интерьером. В обоих режимах можно ходить.</p><p><b>Стик</b> — вперёд и назад для ходьбы, в стороны для поворота на 30°.</p><p>FPS показывает частоту кадров приложения в шлеме.</p><p id="lastHands"></p></dialog>
-<header><button id="vr">◈ VR</button><select class="glass" style="max-width:25vw" id="codec" aria-label="Формат"><option value="ultra">Ultra</option><option value="high">High</option><option value="web">Web</option><option value="sog">SOG</option></select><button id="tour">▶　Экскурсия</button><button id="details" class="on">Детали</button><button id="full" aria-label="На весь экран">⛶</button></header>
+<header><button id="vr">◈ VR</button><select class="glass" style="max-width:25vw" id="codec" aria-label="Формат"><option value="4662">SOG 4662</option><option value="ultra">Ultra</option><option value="high">High</option><option value="web">Web</option><option value="sog">SOG</option></select><button id="tour">▶　Экскурсия</button><button id="details" class="on">Детали</button><button id="full" aria-label="На весь экран">⛶</button></header>
 <footer><canvas class="glass" id="map" width="270" height="270" title="Выберите место на плане"></canvas><span class="glass" id="help">WASD — идти　·　Колесо — зум　·　Тяните для осмотра　·　Клик — перейти</span><button id="home">К началу</button></footer>
 <div id="pad"><i></i></div><div class="glass" id="card" hidden></div>
 <div id="loading">Запускаю просмотрщик · v7…</div>
@@ -51,8 +51,8 @@ setTimeout(function(){if(splash.style.display!=='none')rescue.hidden=false},1500
 </script>
 <script>
 const picker=document.querySelector('#codec'),url=new URL(location.href)
-picker.value=['ultra','web','sog'].includes(url.searchParams.get('format'))?url.searchParams.get('format'):'high'
-window.modelPath={ultra:"../gshl/samples/ultra.gsh3",high:'../gshl/samples/lf.gsh3',web:'../gshl/samples/web.gsh3',sog:'../lichtfeld/LichtFeld.sog'}[picker.value]
+picker.value=['4662','ultra','web','sog'].includes(url.searchParams.get('format'))?url.searchParams.get('format'):'high'
+window.modelPath={4662:"Model_4662.sog",ultra:"../gshl/samples/ultra.gsh3",high:'../gshl/samples/lf.gsh3',web:'../gshl/samples/web.gsh3',sog:'../lichtfeld/LichtFeld.sog'}[picker.value]
 picker.onchange=()=>{url.searchParams.set('format',picker.value);location.assign(url)}
 </script><style>
 #cloud{position:fixed;inset:0;width:100%;height:100%;background:#090f1d;pointer-events:none;z-index:1;transition:opacity 1.15s;opacity:0}
@@ -74,8 +74,8 @@ const smoothBox=document.querySelector('#adaptive')
 window.tourAdaptive=smoothBox.checked=url.searchParams.has('smooth')?url.searchParams.get('smooth')==='1':picker.value!=='sog'&&!url.searchParams.has('legacy')
 smoothBox.onchange=()=>{url.searchParams.set('smooth',smoothBox.checked?'1':'0');location.assign(url)}
 </script>
-<script type="module" src="cloud.mjs?v=vr1"></script>
+<script type="module" src="cloud.mjs?v=model4662"></script>
 
-<script type="module" src="app.js?v=auto1" onerror="tourError('Не загрузился модуль просмотра')"></script></html>
+<script type="module" src="app.js?v=model4662" onerror="tourError('Не загрузился модуль просмотра')"></script></html>
 
 
