@@ -22,6 +22,7 @@ export function install(view,cam,grid,V,Color,prepare,restore,m60=false){
   el('swap').href=lite?'?lite=0':'?lite=1'
   el('swap').textContent=lite?'Открыть Full · больше деталей':'Открыть Lite · быстрее'
   el('scale').value=lite?'0.58':'0.72'
+  setupAA(app,xr,el('vrAA'),el('scale'))
   el('fps').checked=true;el('model').textContent=document.querySelector('#codec').selectedOptions[0].textContent
   let mirrors=false,active=false,held=null,latch=false,heading=0
   el('back').onclick=()=>guide.close()
@@ -136,5 +137,39 @@ export function install(view,cam,grid,V,Color,prepare,restore,m60=false){
     const scale=-Math.sign(v)*(Math.abs(v)-.25)*Math.min(dt,.05)/len
     const nx=x+scale*f.x,ny=y+scale*f.y
     if(free(grid,nx,ny))move(nx,ny)
+  })
+}
+
+export function setupAA(app,xr,menu,scale){
+  const filter=app.graphicsDevice.scope.resolve('xrSmoothing')
+  const desktop=[window.tourAdaptive?.48:0,0]
+  const levels=[[0,0],[.48,0],[.95,.16],[1.55,.38]]
+  let active=false,held=false
+  try{
+    menu.value=localStorage.getItem('tourAA')??'2'
+    scale.value=localStorage.getItem('tourRender')??scale.value
+  }catch{menu.value='2'}
+  if(!menu.value)menu.value='2'
+  if(!scale.value)scale.value='0.72'
+  function apply(){
+    xr.aaLevel=Number(menu.value)
+    filter.setValue(active?levels[xr.aaLevel]:desktop)
+    xr.aaUntil=performance.now()+2400
+    app.renderNextFrame=true
+  }
+  menu.onchange=()=>{apply();try{localStorage.setItem('tourAA',menu.value)}catch{}}
+  scale.onchange=()=>{try{localStorage.setItem('tourRender',scale.value)}catch{}}
+  apply()
+  xr.on('start',()=>{active=true;held=false;apply()})
+  xr.on('end',()=>{active=false;apply()})
+  app.on('update',()=>{
+    if(!active)return
+    const right=xr.input.inputSources.find(s=>!s.hand&&s.handedness==='right'&&s.gamepad)
+    const down=!!right?.gamepad.buttons[4]?.pressed
+    if(down&&!held&&(!xr.session?.visibilityState||xr.session.visibilityState==='visible')){
+      menu.value=String((xr.aaLevel+1)%levels.length)
+      menu.onchange()
+    }
+    held=down
   })
 }

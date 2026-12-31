@@ -1,9 +1,10 @@
 const vertexGLSL=`
 layout(location=0) in vec3 vertex_position;
 uniform mat4 matrix_viewProjection;
-uniform vec3 pulse;
+uniform vec4 pulse;
 uniform vec3 headPos,headRight,headUp;
 out vec2 disc;
+out float softness;
 out vec4 tint;
 void main(){
  vec3 p=vertex_position;
@@ -12,10 +13,10 @@ void main(){
  p.x+=scatter*(h-.5+.42*sin(p.z*4.+pulse.x*3.));
  p.z+=scatter*(h-.5)*1.3;
  // One physical disc per sample. Both eyes see the same geometry, size and color.
- float dist=length(p-headPos);
+ float dist=length(p-headPos);softness=pulse.w;
  int corner=gl_VertexID & 3;
  disc=vec2(float(corner & 1),float(corner >> 1))*2.0-1.0;
- float radius=clamp(.0048+.0012*dist,.003,.012);
+ float radius=clamp(.0048+.0012*dist,.003,.012)+pulse.w*min(.005,.0013*dist);
  vec3 offset=(headRight*disc.x+headUp*disc.y)*radius;
  gl_Position=matrix_viewProjection*vec4(p+offset,1.);
  float g=.5+.5*sin(p.x*.72-p.z*.96+pulse.y*.65);
@@ -27,10 +28,11 @@ void main(){
 const fragmentGLSL=`
 in vec4 tint;
 in vec2 disc;
+in float softness;
 void main(){
  float r=length(disc)*.5;
- if(r>.5)discard;
- pixel=vec4(tint.rgb,tint.a*(1.-smoothstep(.27,.5,r)));
+ float edge=max(.23,min(.5,.23+softness*fwidth(r)));if(r>.5)discard;
+ pixel=vec4(tint.rgb,tint.a*(1.-smoothstep(.5-edge,.5,r)));
 }`
 export function makeStereo(gl,raw){
  const program=gl.createProgram()
@@ -63,7 +65,7 @@ export function makeStereo(gl,raw){
    gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD)
    gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
    gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LEQUAL)
-   gl.uniform3fv(pulse,animation);gl.uniform3fv(pos,m.subarray(12,15))
+   gl.uniform4fv(pulse,animation);gl.uniform3fv(pos,m.subarray(12,15))
    gl.uniform3fv(right,m.subarray(0,3));gl.uniform3fv(up,m.subarray(4,7))
    for(const v of views){
     const {x,y,z,w}=v.viewport
@@ -83,7 +85,7 @@ export function makeStereo(gl,raw){
 export function installPoints(app,Mesh,Instance,Shader,blend,cam){
  const xr=app.xr
  const mix=app.graphicsDevice.scope.resolve('tourCloudMix')
- const pulse=new Float32Array(3)
+ const pulse=new Float32Array(4)
  let instance,active=false,held=false,intro=false,points=false,time=0,value=0
  mix.setValue(0)
  function set(v){
@@ -111,7 +113,7 @@ export function installPoints(app,Mesh,Instance,Shader,blend,cam){
   time+=Math.min(.06,dt)
   if(intro&&time>=2.6)intro=false
   if(!intro&&!points&&!value)return
-  pulse[0]=intro?time:2;pulse[1]=time
+  pulse[0]=intro?time:2;pulse[1]=time;pulse[3]=[0,0,.52,1][xr.aaLevel??1]
   const step=Math.min(.06,dt)/(points?.5:1.05)
   set(intro?1:points?Math.min(1,value+step):Math.max(0,value-step))
  })

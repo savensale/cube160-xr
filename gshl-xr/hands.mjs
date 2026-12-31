@@ -85,14 +85,14 @@ export function attachHands(app,Mesh,Instance,Material,V,Color,cam){
       names.push(finger+'-'+segment)
     }
   }
-  const glyph={F:'aefg',P:'abefg',S:'acdfg',H:'bcefg',J:'bcde',0:'abcdef',1:'bc',2:'abdeg',3:'abcdg',4:'bcfg',5:'acdfg',6:'acdefg',7:'abc',8:'abcdefg',9:'abcdfg'}
+  const glyph={A:'abcefg',F:'aefg',P:'abefg',S:'acdfg',H:'bcefg',J:'bcde',0:'abcdef',1:'bc',2:'abdeg',3:'abcdg',4:'bcfg',5:'acdfg',6:'acdefg',7:'abc',8:'abcdefg',9:'abcdfg'}
   const lines={a:[0,0,1,0],b:[1,0,1,1],c:[1,1,1,2],d:[0,2,1,2],e:[0,1,0,2],f:[0,0,0,1],g:[0,1,1,1]}
-  function hud(n,j,rate){
+  function hud(n,j,rate,aa=false){
     const c=j?new Color(.25,1,.75):new Color(1,.68,.22)
     const m=cam.getWorldTransform()
-    const point=(x,y)=>m.transformPoint(new V((x-4.5)*.012,-.13-y*.012,-.68))
+    const point=(x,y)=>m.transformPoint(new V((x-(aa?2.8:4.5))*.012,(aa?-.075:-.13)-y*.012,-.68))
     let i=0
-    for(const char of rate?'FPS '+rate:'H'+n+' J'+String(j).padStart(2,'0')){
+    for(const char of aa?'AA '+xr.aaLevel:rate?'FPS '+rate:'H'+n+' J'+String(j).padStart(2,'0')){
       for(const token of glyph[char]||''){
         const [x,y,u,v]=lines[token]
         app.drawLine(point(i+x,y),point(i+u,v),c,false)
@@ -148,6 +148,7 @@ export function attachHands(app,Mesh,Instance,Material,V,Color,cam){
     const now=performance.now()
     frames++
     if(now-stamp>=1000){rate=Math.round(frames*1000/(now-stamp));stamp=now;frames=0}
+    if(now<xr.aaUntil)hud(0,1,0,true)
     if(xr.showRate&&rate)hud(samples.length,count,rate)
     else if(xr.requireHands&&now-since<3000)hud(samples.length,count,0)
   })
