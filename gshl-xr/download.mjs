@@ -1,5 +1,5 @@
 export async function download(model,label){
-  const total={"../lichtfeld/LichtFeld.sog":17598915,"../gshl/samples/web.gsh3":11499735,"../gshl/samples/lf.gsh3":13444954,"mone.sog":21750765,"room.m60k.sog":23073244,"m60-lite.sog":10672471,"room.sog":24408653,"lite.sog":10611586,"LichtFeld.sog":17598915}[model]
+  const total={"../gshl/samples/ultra.gsh3":15376998,"../lichtfeld/LichtFeld.sog":17598915,"../gshl/samples/web.gsh3":11499735,"../gshl/samples/lf.gsh3":13444954,"mone.sog":21750765,"room.m60k.sog":23073244,"m60-lite.sog":10672471,"room.sog":24408653,"lite.sog":10611586,"LichtFeld.sog":17598915}[model]
   let loaded=0,parts=[]
   for(let n=0;n<3;n++){
     const abort=new AbortController()

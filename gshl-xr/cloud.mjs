@@ -13,7 +13,7 @@ window.cloudFrame=(eye,x,y,z,f,loaded,xr)=>{
  if(t-last>750){
  rate=Math.round(frames*1000/(t-last));frames=0;last=t
  const mode=get('codec').value
- get('metrics').innerText=({high:'GSHL High · 13,44 МБ',web:'GSHL Web · 11,50 МБ',sog:'SOG · 17,60 МБ'})[mode]+'\nДо сцены · '+(ready/1000).toFixed(1)+' с\n'+rate+' Гц · цикл приложения'
+ get('metrics').innerText=({ultra:'GSHL Ultra · 15,38 МБ',high:'GSHL High · 13,44 МБ',web:'GSHL Web · 11,50 МБ',sog:'SOG · 17,60 МБ'})[mode]+'\nДо сцены · '+(ready/1000).toFixed(1)+' с\n'+rate+' Гц · цикл приложения'
  }
 }
 async function start(){

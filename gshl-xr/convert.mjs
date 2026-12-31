@@ -40,7 +40,7 @@ export async function convert(blob,label){
  const f=c.greenBlue[j+2]/127
  for(let k=0;k<45;k++){
  const a=k%15,b=(k/15|0)*4+(a>>2)
- sh[count*45+k]=clamp(.5+c.sh[(b*c.texels+i)*4+(a&3)]*f/8,255)
+ sh[count*45+k]=clamp(.5+c.sh[(b*c.texels+i)*4+(a&3)]*f/2,254)
  }
  count++
  if(p===255||count===total){
