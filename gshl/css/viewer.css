@@ -1,0 +1,96 @@
+/* Harmonized light-minimalist WebGPU / WebGL2 viewer UI */
+
+:root {
+  color-scheme: light;
+  --ink: #111111;
+  --muted: #4d4d4d;
+  --glass: rgba(255, 255, 255, 0.88);
+  --line: rgba(17, 17, 17, 0.14);
+  --accent: #0969da;
+  --r: 4px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font: 14px/1.45 "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  color: var(--ink);
+  background: linear-gradient(#8fb4dd, #dfe7ee 62%, #cfd3cf);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+#stage, #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#stage { touch-action: none; cursor: grab; }
+#stage:active { cursor: grabbing; }
+header {
+  position: absolute; top: 12px; left: 12px; right: 12px;
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: none;
+}
+header > * { pointer-events: auto; }
+.brand {
+  display: inline-flex; align-items: center; height: 34px;
+  font-weight: 700; font-size: 15px; letter-spacing: -0.02em; color: var(--ink); text-decoration: none;
+  padding: 0 12px; background-color: var(--glass); border: 1px solid var(--line); border-radius: var(--r);
+  backdrop-filter: blur(10px); transition: background-color 0.12s, color 0.12s, border-color 0.12s;
+}
+.brand:hover { background-color: #fff; color: var(--accent); border-color: rgba(17, 17, 17, 0.24); }
+button, .button {
+  display: inline-flex; align-items: center; justify-content: center; height: 34px;
+  font: inherit; line-height: 1; color: var(--ink); background-color: var(--glass); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 0 11px; cursor: pointer; text-decoration: none;
+  backdrop-filter: blur(10px); transition: background-color 0.12s, border-color 0.12s;
+}
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 34px;
+  font: inherit;
+  line-height: 18px;
+  color: var(--ink);
+  background-color: var(--glass);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%234d4d4d' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 7px 30px 7px 11px;
+  max-width: min(260px, 55vw);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: background-color 0.12s, border-color 0.12s;
+}
+select::picker-icon { display: none; }
+select option { background-color: #fff; color: var(--ink); }
+button:hover, .button:hover, select:hover { background-color: #fff; border-color: rgba(17, 17, 17, 0.24); }
+:focus-visible, .button:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+button[aria-pressed="true"] { background-color: var(--accent); color: #fff; border-color: var(--accent); }
+button[aria-pressed="true"]:hover { background-color: #0757b8; border-color: #0757b8; }
+button:disabled { opacity: 0.42; cursor: default; }
+.button input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.quiet { margin-left: auto; }
+#panel {
+  position: absolute; left: 12px; bottom: 12px; max-width: min(640px, calc(100% - 24px));
+  background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 12px 15px;
+}
+dl { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0 0 11px; }
+dt { font-size: 11.5px; color: var(--muted); }
+dd { margin: 0; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.controls { display: flex; flex-wrap: wrap; gap: 7px; }
+.group { display: inline-flex; }
+.group button { border-radius: 0; margin-left: -1px; }
+.group button:first-child { border-radius: var(--r) 0 0 var(--r); margin-left: 0; }
+.group button:last-child { border-radius: 0 var(--r) var(--r) 0; }
+#note { margin: 9px 0 0; font-size: 12.5px; color: var(--muted); white-space: pre-line; }
+#message {
+  position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); margin: 0; max-width: min(520px, 90%);
+  background: #fff; padding: 16px 20px; border-radius: var(--r); border: 1px solid var(--line); white-space: pre-line;
+}
+@media (max-width: 560px) {
+  dl { gap: 4px 16px; }
+  dd { font-size: 14.5px; }
+  #note { display: none; }
+}

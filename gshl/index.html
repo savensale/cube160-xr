@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LichtFeld · GSHL</title>
+<meta name="description" content="View compressed 3D Gaussian Splatting scenes in the browser.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="css/viewer.css">
+</head>
+<body>
+<div id="stage"></div>
+
+<header>
+  <a class="brand" href="./" data-home>gshl</a>
+  <select id="scene" aria-label="Scene"></select>
+  <label class="button"><span data-i18n="open">Open file</span><input type="file" id="file" accept=".gsh3"></label>
+  <a class="button quiet" href="../lichtfeld/">SOG ↗</a>
+</header>
+
+<p id="message" role="status" hidden></p>
+
+<section id="panel">
+  <dl>
+    <div><dt data-i18n="splats">Splats</dt><dd id="splats">–</dd></div>
+    <div><dt data-i18n="size">File size</dt><dd id="size">–</dd></div>
+    <div><dt data-i18n="ratio">vs. PLY</dt><dd id="ratio">–</dd></div>
+    <div><dt data-i18n="preview">Preview after</dt><dd id="preview">–</dd></div>
+    <div><dt data-i18n="complete">Complete after</dt><dd id="complete">–</dd></div>
+  </dl>
+  <div class="controls">
+    <span class="group" id="backend" role="group" aria-label="Renderer"></span>
+    <span class="group" id="sh" role="group" aria-label="Spherical harmonics"></span>
+    <button id="lod" aria-pressed="false" data-i18n="previewOnly">Preview only</button>
+    <button id="reset" data-i18n="reset">Reset view</button>
+    <button id="bench" data-i18n="bench">Measure decoding</button>
+  </div>
+  <p id="note" data-i18n="help">Drag to orbit, right-drag or Shift-drag to pan, scroll to zoom.</p>
+</section>
+
+<script type="module" src="js/viewer.js"></script>
+<style>#panel[hidden]{display:none!important}#toggle{position:fixed;bottom:12px;right:12px;z-index:20}#panel{bottom:56px}</style>
+<button id="toggle">Статистика</button><script>const box=document.querySelector('#panel');box.hidden=true;document.querySelector('#toggle').onclick=()=>box.hidden=!box.hidden</script></body>
+</html>
