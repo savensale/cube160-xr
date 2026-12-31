@@ -24,7 +24,7 @@ strong{margin-right:auto;letter-spacing:.04em}#map{width:148px;height:148px;padd
 <body data-tour="spirula"><div id="engine"></div><div id="scene"></div><div id="labels"></div>
 <dialog id="guide"><h2>LichtFeld MRNF · VR <span id="model"></span></h2>
 <section><label>Рендер <select id="scale"><option value="0.48">48% · Быстро</option><option value="0.58">58% · Баланс</option><option value="0.72">72% · Исходный</option></select></label><label><input id="fps" type="checkbox"> FPS</label></section>
-<a href="?lite=1" id="swap">Открыть Lite</a><p>Смена модели перезагрузит тур. <a id="other" href="../" style="color:#f6d29b">Сравнить с Cube160</a> · <a href="../spirula60k/" style="color:#f6d29b">Spirula 60K</a></p><p><b>Руки · v7</b> — включите отслеживание рук в шлеме, положите контроллер и поднимите ладони. Направьте прямой указательный палец на пол. Увидев бирюзовое кольцо, коснитесь большим пальцем указательного. Разведите пальцы перед следующим прыжком.</p><p><b>Контроллер в любой руке</b><br>Курок — зажмите и направьте луч на пол. Отпустите на бирюзовом кольце, чтобы переместиться. Красный крест отменяет переход.</p><p><b>Стик</b> — вперёд и назад для ходьбы, в стороны для поворота на 30°.</p><p>FPS показывает частоту кадров приложения в шлеме.</p><p id="lastHands"></p><p id="status" role="status"></p><button id="hands" disabled style="background:#96efd1;color:#102926">VR с руками</button><button id="enter" disabled>Обычный VR</button><button id="back">Назад</button></dialog>
+<a href="?lite=1" id="swap">Открыть Lite</a><p>Смена модели перезагрузит тур. <a id="other" href="../" style="color:#f6d29b">Сравнить с Cube160</a> · <a href="../spirula60k/" style="color:#f6d29b">Spirula 60K</a></p><p><b>Руки · v7</b> — включите отслеживание рук в шлеме, положите контроллер и поднимите ладони. Направьте прямой указательный палец на пол. Увидев бирюзовое кольцо, коснитесь большим пальцем указательного. Разведите пальцы перед следующим прыжком.</p><p><b>Контроллер в любой руке</b><br>Курок — зажмите и направьте луч на пол. Отпустите на бирюзовом кольце, чтобы переместиться. Красный крест отменяет переход.</p><p><b>B на правом контроллере</b> — переключение между точками и интерьером. В обоих режимах можно ходить.</p><p><b>Стик</b> — вперёд и назад для ходьбы, в стороны для поворота на 30°.</p><p>FPS показывает частоту кадров приложения в шлеме.</p><p id="lastHands"></p><p id="status" role="status"></p><button id="hands" disabled style="background:#96efd1;color:#102926">VR с руками</button><button id="enter" disabled>Обычный VR</button><button id="back">Назад</button></dialog>
 <header><button id="vr">◈ VR</button><select class="glass" style="max-width:25vw" id="codec" aria-label="Формат"><option value="ultra">Ultra</option><option value="high">High</option><option value="web">Web</option><option value="sog">SOG</option></select><button id="tour">▶　Экскурсия</button><button id="details" class="on">Детали</button><button id="full" aria-label="На весь экран">⛶</button></header>
 <footer><canvas class="glass" id="map" width="270" height="270" title="Выберите место на плане"></canvas><span class="glass" id="help">WASD — идти　·　Колесо — зум　·　Тяните для осмотра　·　Клик — перейти</span><button id="home">К началу</button></footer>
 <div id="pad"><i></i></div><div class="glass" id="card" hidden></div>
@@ -62,14 +62,15 @@ body #loading:before{content:'LICHTFELD    /    POINT STUDY';color:#ffcb98;lette
 </style>
 <canvas id="cloud" aria-hidden="true"></canvas>
 <button id="statsBtn">Статистика</button>
-<div class="glass" hidden id="panelStats"><div id="metrics"></div><label><input id="only" type="checkbox"> Preview only · точки</label><label><input id="adaptive" type="checkbox"> Адаптивное сглаживание</label><small>Облако доступно вне VR</small></div>
+<div class="glass" hidden id="panelStats"><div id="metrics"></div><label><input id="only" type="checkbox"> Preview only · точки</label><label><input id="adaptive" type="checkbox"> Адаптивное сглаживание</label><small>В VR нажмите B на правом контроллере</small></div>
 <script>
+window.roomCloud=fetch('./cloud.bin').then(async r=>{if(!r.ok)throw Error('Cloud');return new Int16Array(await r.arrayBuffer())})
 const smoothBox=document.querySelector('#adaptive')
 window.tourAdaptive=smoothBox.checked=url.searchParams.has('smooth')?url.searchParams.get('smooth')==='1':picker.value!=='sog'&&!url.searchParams.has('legacy')
 smoothBox.onchange=()=>{url.searchParams.set('smooth',smoothBox.checked?'1':'0');location.assign(url)}
 </script>
-<script type="module" src="cloud.mjs?v=sh2"></script>
+<script type="module" src="cloud.mjs?v=vr1"></script>
 
-<script type="module" src="app.js?v=gpu3" onerror="tourError('Не загрузился модуль просмотра')"></script></html>
+<script type="module" src="app.js?v=vr1" onerror="tourError('Не загрузился модуль просмотра')"></script></html>
 
 

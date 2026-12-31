@@ -18,9 +18,7 @@ window.cloudFrame=(eye,x,y,z,f,loaded,xr)=>{
 }
 async function start(){
  if(!gl)throw Error('WebGL2')
- const response=await fetch('./cloud.bin')
- if(!response.ok)throw Error('cloud')
- const points=new Int16Array(await response.arrayBuffer())
+ const points=await window.roomCloud
  const program=gl.createProgram()
  function shader(type,src){
  const s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\nprecision highp float;\n'+src);gl.compileShader(s)
