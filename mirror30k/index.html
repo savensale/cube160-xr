@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no">
-<link rel="icon" href="data:,"><title>Зеркало 30K · LichtFeld MRNF · Гостиная · PlayCanvas</title>
+<link rel="icon" href="data:,"><title>30K · LichtFeld MRNF · Гостиная · PlayCanvas</title>
 <link rel="stylesheet" href="../gshl-xr/app.css"><style>#engine{position:fixed;inset:0;pointer-events:none}#scene{touch-action:none}#loading{text-align:center;padding:20px;z-index:10}
 *{box-sizing:border-box}body{margin:0;background:#191716;color:white;font:14px system-ui;overflow:hidden;user-select:none;touch-action:none}
 #scene, #labels{position:fixed;inset:0;width:100%;height:100%;cursor:grab}#labels{pointer-events:none}
@@ -17,20 +17,20 @@ strong{margin-right:auto;letter-spacing:.04em}#map{width:148px;height:148px;padd
 @media(max-width:750px){header,footer{left:10px;right:10px}button,.glass{padding:10px 9px;font-size:12px}#help{display:none}#map{width:94px;height:94px}#card{width:70vw;bottom:140px}}
 @media(max-width:490px){header strong{display:none}header{justify-content:center;gap:4px}header button{padding:10px 8px}#map{top:68px}}
 @media(pointer:coarse){#pad{bottom:max(28px,env(safe-area-inset-bottom))}footer{bottom:max(24px,env(safe-area-inset-bottom))}header{top:max(12px,env(safe-area-inset-top))}}#scene{overflow:hidden}#loading{background:linear-gradient(150deg,#2c2823,#151312)}#loading:before{content:'ГОСТИНАЯ   /   360°';font-size:11px;letter-spacing:3px;color:#edc796;margin-bottom:16px}
-@media(max-width:680px){header strong{display:none}header{justify-content:center;gap:4px}header button{padding:9px 7px;font-size:12px}}#vr{background:#f6d29b;color:#271c0c;font-weight:650}#guide{position:fixed;inset:0;margin:auto;z-index:20;width:min(410px,92vw);padding:24px;border:1px solid #fff3;border-radius:20px;background:#1f201f;color:#fff;line-height:1.55}#guide::backdrop{background:#0b0c0ecc}#guide h2{margin:0}#enter{background:#96efd1;color:#102926}#enter:disabled{opacity:.55}#status{color:#f3c997}#guide button{margin:4px} @media(max-width:600px){#mirror{display:none}}
+@media(max-width:680px){header strong{display:none}header{justify-content:center;gap:4px}header button{padding:9px 7px;font-size:12px}}#vr{background:#f6d29b;color:#271c0c;font-weight:650}#guide{position:fixed;inset:0;margin:auto;z-index:20;width:min(410px,92vw);padding:24px;border:1px solid #fff3;border-radius:20px;background:#1f201f;color:#fff;line-height:1.55}#guide::backdrop{background:#0b0c0ecc}#guide h2{margin:0}#enter{background:#96efd1;color:#102926}#enter:disabled{opacity:.55}#status{color:#f3c997}#guide button{margin:4px} @media(max-width:600px){}
 #guide{max-height:94vh;overflow:auto;touch-action:pan-y;width:min(520px,94vw);padding:18px}#guide p{margin:8px 0;font-size:13px}#guide h2{font-size:20px}#guide select,#swap{color:#92e9d1;background:#192928;border:1px solid #49766c;padding:7px;border-radius:8px}#guide label{font-size:14px}#swap{display:inline-block;text-decoration:none}#guide input{accent-color:#96efd1}#guide section{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
 @media(pointer:coarse){#loading::after{content:"Щипок — зум · Двойное — перейти";display:block;margin-top:16px;font-size:13px;color:#f6d29b}}
 #swap,#swap+p{display:none!important}</style>
 <body data-tour="spirula"><div id="engine"></div><div id="scene"></div><div id="labels"></div>
-<style>@media(max-width:600px){#details{display:none}#meter{font-size:11px!important}}#guide{max-height:90dvh;overflow-y:auto;touch-action:pan-y}#guide section{display:block}#resModes{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:5px;margin:6px 0}#guide #resModes button{margin:0;padding:9px 2px;font-size:13px}#resModes button[aria-pressed=true]{color:#241b0f;background:#f6d29b}#guide small{display:inline-block;line-height:1.35;color:#ddd}</style><dialog id="guide"><h2>LichtFeld MRNF · VR <span id="model"></span></h2>
-<p><b id="stereoLabel">Стереозеркало</b> · Боковая кнопка хвата — включить или выключить зеркало. Для сравнения оставьте 72% и смотрите с одного места.</p><section><div>Разрешение VR</div>
+<style>@media(max-width:600px){#details{display:none}}#guide{max-height:90dvh;overflow-y:auto;touch-action:pan-y}#guide section{display:block}#resModes{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:5px;margin:6px 0}#guide #resModes button{margin:0;padding:9px 2px;font-size:13px}#resModes button[aria-pressed=true]{color:#241b0f;background:#f6d29b}#guide small{display:inline-block;line-height:1.35;color:#ddd}</style><dialog id="guide"><h2>LichtFeld MRNF · VR <span id="model"></span></h2>
+<section><div>Разрешение VR</div>
 <div id="resModes" role="group" aria-label="Разрешение VR">
 <button data-scale="auto" aria-pressed="true">Авто · 30 FPS</button><button data-scale="0.48">48%</button><button data-scale="0.58">58%</button><button data-scale="0.72">72%</button><button data-scale="0.85">85%</button><button data-scale="1">100%</button></div>
 <input type="hidden" id="scale" value="auto">
 <small>Авто меняет масштаб от 48 до 100%. После FPS в шлеме показан масштаб в процентах.</small><br><label><input id="fps" type="checkbox"> FPS</label></section><label>Сглаживание <select id="vrAA"><option value="0">0 · Базовое</option><option value="1">1 · Лёгкое</option><option value="2">2 · Баланс</option><option value="3">3 · Мягкое</option></select></label><p id="status" role="status"></p><button id="hands" disabled style="background:#96efd1;color:#102926">VR с руками</button><button id="enter" disabled>Обычный VR</button><button id="back">Назад</button>
 <a href="?lite=1" id="swap">Открыть Lite</a><p>Смена модели перезагрузит тур. <a id="other" href="../" style="color:#f6d29b">Сравнить с Cube160</a> · <a href="../spirula60k/" style="color:#f6d29b">Spirula 60K</a></p><p><b>Руки · v7</b> — включите отслеживание рук в шлеме, положите контроллер и поднимите ладони. Направьте прямой указательный палец на пол. Увидев бирюзовое кольцо, коснитесь большим пальцем указательного. Разведите пальцы перед следующим прыжком.</p><p><b>Контроллер в любой руке</b><br>Курок — зажмите и направьте луч на пол. Отпустите на бирюзовом кольце, чтобы переместиться. Красный крест отменяет переход.</p>
 <p><b>A</b> — менять сглаживание в шлеме. Чем выше уровень, тем мягче мелкие детали.</p><p><b>B на правом контроллере</b> — переключение между точками и интерьером. В обоих режимах можно ходить.</p><p><b>Стик</b> — вперёд и назад для ходьбы, в стороны для поворота на 30°.</p><p>FPS показывает частоту кадров приложения в шлеме.</p><p id="lastHands"></p></dialog>
-<header><button id="vr">◈ VR</button><select hidden id="codec"><option value="sog">30K</option></select><button id="glass">Зеркало</button><button id="tour">▶　Экскурсия</button><button id="details" class="on">Детали</button><button id="full" aria-label="На весь экран">⛶</button></header>
+<header><button id="vr">◈ VR</button><select hidden id="codec"><option value="sog">30K</option></select><button id="tour">▶　Экскурсия</button><button id="details" class="on">Детали</button><button id="full" aria-label="На весь экран">⛶</button></header>
 <footer><canvas class="glass" id="map" width="270" height="270" title="Выберите место на плане"></canvas><span class="glass" id="help">WASD — идти　·　Колесо — зум　·　Тяните для осмотра　·　Клик — перейти</span><button id="home">К началу</button></footer>
 <div id="pad"><i></i></div><div class="glass" id="card" hidden></div>
 <div id="loading">Запускаю просмотрщик · v7…</div>
@@ -52,7 +52,7 @@ setTimeout(function(){if(splash.style.display!=='none')rescue.hidden=false},1500
 <script>
 const picker=document.querySelector('#codec'),url=new URL(location.href)
 window.modelPath='room.sog'
-if(url.searchParams.get('stereo')==='0')document.getElementById('stereoLabel').textContent='Монозеркало'
+
 </script><style>
 #cloud{position:fixed;inset:0;width:100%;height:100%;background:#090f1d;pointer-events:none;z-index:1;transition:opacity 1.15s;opacity:0}
 body header,body footer,body #pad{z-index:3}
@@ -65,7 +65,7 @@ body #loading:before{content:'LICHTFELD    /    POINT STUDY';color:#ffcb98;lette
 @media(prefers-reduced-motion:reduce){#cloud{transition:none}}
 </style>
 <canvas id="cloud" aria-hidden="true"></canvas>
-<output id="meter" class="glass" style="position:fixed;right:14px;top:118px;z-index:5;pointer-events:none;padding:9px;font:13px system-ui;white-space:pre-line"></output><button id="statsBtn">Статистика</button>
+<button id="statsBtn">Статистика</button>
 <div class="glass" hidden id="panelStats"><div id="metrics"></div><label><input id="only" type="checkbox"> Preview only · точки</label><label><input id="adaptive" type="checkbox"> Адаптивное сглаживание</label><small>В VR нажмите B на правом контроллере</small></div>
 <script>
 window.roomCloud=fetch('../gshl-xr/cloud.bin').then(async r=>{if(!r.ok)throw Error('Cloud');return new Int16Array(await r.arrayBuffer())})
@@ -75,6 +75,6 @@ smoothBox.onchange=()=>{url.searchParams.set('smooth',smoothBox.checked?'1':'0')
 </script>
 <script type="module" src="cloud.mjs?v=model4662"></script>
 
-<script type="module" src="app.js?v=st2" onerror="tourError('Не загрузился модуль просмотра')"></script></html>
+<script type="module" src="app.js?v=splat30" onerror="tourError('Не загрузился модуль просмотра')"></script></html>
 
 
