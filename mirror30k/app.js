@@ -1,4 +1,4 @@
-import {mountMirror} from './mirror.mjs?v=1';
+import {mountMirror} from './mirror.mjs?v=st2';
 import {installPoints} from '../gshl-xr/points.mjs?v=auto1';
 import {download} from "./download.mjs?v=model4662";
 import {install} from "./xr.mjs?v=model4662";

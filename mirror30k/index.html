@@ -23,7 +23,7 @@ strong{margin-right:auto;letter-spacing:.04em}#map{width:148px;height:148px;padd
 #swap,#swap+p{display:none!important}</style>
 <body data-tour="spirula"><div id="engine"></div><div id="scene"></div><div id="labels"></div>
 <style>@media(max-width:600px){#details{display:none}#meter{font-size:11px!important}}#guide{max-height:90dvh;overflow-y:auto;touch-action:pan-y}#guide section{display:block}#resModes{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:5px;margin:6px 0}#guide #resModes button{margin:0;padding:9px 2px;font-size:13px}#resModes button[aria-pressed=true]{color:#241b0f;background:#f6d29b}#guide small{display:inline-block;line-height:1.35;color:#ddd}</style><dialog id="guide"><h2>LichtFeld MRNF · VR <span id="model"></span></h2>
-<p>Боковая кнопка хвата — включить или выключить зеркало. Для сравнения оставьте 72% и смотрите с одного места.</p><section><div>Разрешение VR</div>
+<p><b id="stereoLabel">Стереозеркало</b> · Боковая кнопка хвата — включить или выключить зеркало. Для сравнения оставьте 72% и смотрите с одного места.</p><section><div>Разрешение VR</div>
 <div id="resModes" role="group" aria-label="Разрешение VR">
 <button data-scale="auto" aria-pressed="true">Авто · 30 FPS</button><button data-scale="0.48">48%</button><button data-scale="0.58">58%</button><button data-scale="0.72">72%</button><button data-scale="0.85">85%</button><button data-scale="1">100%</button></div>
 <input type="hidden" id="scale" value="auto">
@@ -52,6 +52,7 @@ setTimeout(function(){if(splash.style.display!=='none')rescue.hidden=false},1500
 <script>
 const picker=document.querySelector('#codec'),url=new URL(location.href)
 window.modelPath='room.sog'
+if(url.searchParams.get('stereo')==='0')document.getElementById('stereoLabel').textContent='Монозеркало'
 </script><style>
 #cloud{position:fixed;inset:0;width:100%;height:100%;background:#090f1d;pointer-events:none;z-index:1;transition:opacity 1.15s;opacity:0}
 body header,body footer,body #pad{z-index:3}
@@ -74,6 +75,6 @@ smoothBox.onchange=()=>{url.searchParams.set('smooth',smoothBox.checked?'1':'0')
 </script>
 <script type="module" src="cloud.mjs?v=model4662"></script>
 
-<script type="module" src="app.js?v=mirror1" onerror="tourError('Не загрузился модуль просмотра')"></script></html>
+<script type="module" src="app.js?v=st2" onerror="tourError('Не загрузился модуль просмотра')"></script></html>
 
 

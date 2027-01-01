@@ -7,18 +7,49 @@ export function mountMirror(view,cam,{Layer,Texture,RenderTarget,Entity,Color,Ma
  app.scene.layers.insertOpaque(layer,0)
  const world=cam.camera.layers.slice()
  cam.camera.layers=[...world,layer.id]
- const tex=new Texture(dev,{width:192,height:640,format:rgba,mipmaps:false,addressU:1,addressV:1})
- const eye=new Entity('Mirror view',app)
- app.root.addChild(eye)
- eye.addComponent('camera',{priority:cam.camera.priority-2,renderTarget:new RenderTarget({colorBuffer:tex,depth:true}),layers:world,clearColor:new Color(.24,.205,.18),farClip:50,frustumCulling:false})
+
  const plane=4.1972,left=1.8063,right=.9253,bottom=.01,top=2.895
- let x=1,z=1.52,d=2
- eye.camera.calculateProjection=m=>{
+ const stereo=new URLSearchParams(location.search).get('stereo')!=='0'
+ const target=new V(),up=new V(0,0,1)
+ function reflection(index){
+  const tex=new Texture(dev,{width:192,height:640,format:rgba,mipmaps:false,addressU:1,addressV:1})
+  const eye=new Entity('Mirror view '+index,app)
+  eye.enabled=false
+  app.root.addChild(eye)
+  eye.addComponent('camera',{priority:cam.camera.priority-2+index,renderTarget:new RenderTarget({colorBuffer:tex,depth:true}),layers:world,clearColor:new Color(.24,.205,.18),farClip:50,frustumCulling:false})
+  let x=0,z=0,d=1
+  function projection(m){
    const n=eye.camera.nearClip,k=n/d
    m.setFrustum((x-left)*k,(x-right)*k,(bottom-z)*k,(top-z)*k,n,50)
+  }
+  return {tex,update(p){
+   eye.enabled=!!p
+   if(!p)return
+   x=p[0];z=p[2];d=plane-p[1]
+   eye.setPosition(x,plane+d,z)
+   eye.lookAt(target.set(x,plane,z),up)
+   eye.camera.nearClip=d+.12
+   // The off-axis frustum changes even at constant distance to the wall.
+   eye.camera.calculateProjection=projection
+  }}
  }
+ const first=reflection(0),second=reflection(1)
  const mat=new Material()
- mat.useLighting=false;mat.cull=0;mat.emissiveMap=tex
+ mat.useLighting=false;mat.cull=0;mat.emissiveMap=first.tex
+ mat.setParameter('mirrorSecond',first.tex)
+ mat.getShaderChunks().set('emissivePS',`
+ uniform uint view_index;
+ uniform sampler2D mirrorSecond;
+ uniform vec3 material_emissive;
+ uniform float material_emissiveIntensity;
+ void getEmission() {
+   vec4 reflectionColor = view_index == 1u
+      ? texture2D(mirrorSecond, {STD_EMISSIVE_TEXTURE_UV})
+      : texture2D({STD_EMISSIVE_TEXTURE_NAME}, {STD_EMISSIVE_TEXTURE_UV});
+   dEmission = material_emissive * material_emissiveIntensity *
+      {STD_EMISSIVE_TEXTURE_DECODE}(reflectionColor).{STD_EMISSIVE_TEXTURE_CHANNEL};
+ }
+ `)
  mat.emissiveIntensity=4.2;mat.emissive.set(1,1,1);mat.diffuse.set(0,0,0);mat.update()
  const mesh=new Mesh(dev)
  mesh.setPositions([left,plane,bottom,right,plane,bottom,right,plane,top,left,plane,top])
@@ -40,26 +71,30 @@ export function mountMirror(view,cam,{Layer,Texture,RenderTarget,Entity,Color,Ma
  }
  button.onclick=()=>{on=!on;reset();show()}
  window.addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat)button.click()})
- const target=new V(),up=new V(0,0,1)
+ const center=new Float32Array(3)
  app.on('update',()=>{
   const vr=xr?.active
   const down=vr&&xr.input.inputSources.some(s=>!s.hand&&s.gamepad?.buttons[1]?.pressed)
   if(down&&!held)button.click()
   held=down
   const p=cam.getPosition()
-  x=p.x;z=p.z;d=plane-p.y
+
+  const camera=cam.camera.camera
+  const views=vr&&stereo&&camera.xrViews?.length===2?camera.xrViews:null
+  // Apply the XR rig transform, including teleportation and snap turns.
+  if(views)camera.updateViewTransforms()
+  center[0]=p.x;center[1]=p.y;center[2]=p.z
+  const a=views?views[0].positionData:center,b=views?views[1].positionData:null
   const live=view.state.loaded&&!xr?.cloudVisible&&!document.getElementById('only').checked
-  const enabled=on&&live&&d>.06
-  eye.enabled=pane.visible=enabled
+  const enabled=on&&live&&plane-a[1]>.06&&(!b||plane-b[1]>.06)
+  pane.visible=enabled
   mask.setValue(enabled?1:0)
-  if(enabled){
-   eye.setPosition(x,plane+d,z)
-   eye.lookAt(target.set(x,plane,z),up)
-   eye.camera.nearClip=d+.12
-  }
+  first.update(enabled?a:null)
+  second.update(enabled?b:null)
+  mat.setParameter('mirrorSecond',b?second.tex:first.tex)
   app.renderNextFrame=true
   if(!live||document.hidden){reset();return}
-  const key=vr?'VR '+Math.round(xr.tourScale*100)+'% AA'+xr.aaLevel:'Экран '+innerWidth+'×'+innerHeight
+  const key=vr?(views?'VR 3D ':'VR Mono ')+Math.round(xr.tourScale*100)+'% AA'+xr.aaLevel:'Экран '+innerWidth+'×'+innerHeight
   if(mode!==key){mode=key;rates=[];reset();show()}
   const now=performance.now()
   if(now<start)return
