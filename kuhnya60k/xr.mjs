@@ -21,6 +21,7 @@ export function install(view,cam,grid,V,Color,prepare,restore,m60=false){
   if(other)other.href=((spirula||m60)?'./':'spirula.html')+'?lite='+(lite?1:0)+'&v=7'
   el('swap').href=lite?'?lite=0':'?lite=1'
   el('swap').textContent=lite?'Открыть Full · больше деталей':'Открыть Lite · быстрее'
+  setupClip(app,xr,el('clipMode'))
   setupResolution(app,xr,el('scale'))
   setupAA(app,xr,el('vrAA'),el('scale'))
   el('fps').checked=true;el('model').textContent=document.querySelector('#codec').selectedOptions[0].textContent
@@ -223,5 +224,41 @@ function setupResolution(app,xr,input){
         app.renderNextFrame=true
       }catch(err){auto=false;console.warn('XR scale unavailable',err)}
     },0)
+  })
+}
+
+export function setupClip(app,xr,menu){
+  const settings=app.scene.gsplat
+  const levels=[settings.alphaClipForward,.01,.025,.05]
+  const storageKey='k60ClipMode1'
+  let held=false
+  try{menu.value=localStorage.getItem(storageKey)||'0'}catch{}
+  function apply(){
+    const mode=Math.max(0,menu.selectedIndex)
+    menu.selectedIndex=mode
+    settings.alphaClipForward=levels[mode]
+    app.renderNextFrame=true
+    if(xr){
+      xr.clipMode=mode
+      xr.clipUntil=performance.now()+2600
+    }
+  }
+  menu.onchange=()=>{
+    apply()
+    try{localStorage.setItem(storageKey,menu.value)}catch{}
+  }
+  apply()
+  if(!xr)return
+  xr.on('start',()=>{held=false;apply()})
+  xr.on('end',()=>{held=false})
+  app.on('update',()=>{
+    if(!xr.active)return
+    const right=xr.input.inputSources.find(s=>!s.hand&&s.handedness==='right'&&s.gamepad)
+    const down=!!right?.gamepad.buttons[1]?.pressed
+    if(down&&!held&&(!xr.session?.visibilityState||xr.session.visibilityState==='visible')){
+      menu.selectedIndex=(menu.selectedIndex+1)%levels.length
+      menu.onchange()
+    }
+    held=down
   })
 }
