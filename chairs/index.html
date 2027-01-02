@@ -31,7 +31,7 @@ strong{margin-right:auto;letter-spacing:.04em}#map{width:148px;height:148px;padd
 <a href="?lite=1" id="swap">Открыть Lite</a><p>Смена модели перезагрузит тур. <a id="other" href="../" style="color:#f6d29b">Сравнить с Cube160</a> · <a href="../spirula60k/" style="color:#f6d29b">Spirula 60K</a></p><p><b>Руки · v7</b> — включите отслеживание рук в шлеме, положите контроллер и поднимите ладони. Направьте прямой указательный палец на пол. Увидев бирюзовое кольцо, коснитесь большим пальцем указательного. Разведите пальцы перед следующим прыжком.</p><p><b>Контроллер в любой руке</b><br>Курок — зажмите и направьте луч на пол. Отпустите на бирюзовом кольце, чтобы переместиться. Красный крест отменяет переход.</p>
 <p><b>A</b> — менять сглаживание в шлеме. Чем выше уровень, тем мягче мелкие детали.</p><p><b>B на правом контроллере</b> — переключение между точками и интерьером. В обоих режимах можно ходить.</p><p><b>Стик</b> — вперёд и назад для ходьбы, в стороны для поворота на 30°.</p><p>FPS показывает частоту кадров приложения в шлеме.</p><p id="lastHands"></p></dialog>
 <header><button id="vr">◈ VR</button><select class="glass" style="max-width:36vw;background:#211e19;color:white" id="codec" aria-label="Версия модели"><option value="micro">Micro · 17,62 МБ</option><option value="dense">Dense · 17,62 МБ</option><option value="old">30K · 17,6 МБ</option></select><button id="tour">▶　Экскурсия</button><button id="details" class="on">Детали</button><button id="full" aria-label="На весь экран">⛶</button></header>
-<footer><canvas class="glass" id="map" width="270" height="270" title="Выберите место на плане"></canvas><span class="glass" id="help">WASD — идти　·　Колесо — зум　·　Тяните для осмотра　·　Клик — перейти</span><button id="home">К началу</button></footer>
+<footer><canvas class="glass" id="map" width="270" height="270" title="Выберите место на плане"></canvas><span class="glass" id="help">WASD — идти　·　Колесо — зум　·　Тяните для осмотра　·　Клик или двойной тап — перейти</span><button id="home">К началу</button></footer>
 <div id="pad"><i></i></div><div class="glass" id="card" hidden></div>
 <div id="loading">Запускаю просмотрщик · v7…</div>
 <div id="rescue" style="position:fixed;left:0;right:0;bottom:12%;text-align:center;z-index:11" hidden><button onclick="location.reload()">Повторить</button> <a style="color:white" href="?lite=0&v=6">Открыть Full</a></div>
@@ -78,6 +78,6 @@ smoothBox.onchange=()=>{url.searchParams.set('smooth',smoothBox.checked?'1':'0')
 </script>
 <script type="module" src="cloud.mjs?v=model4662"></script>
 
-<script type="module" src="app.js?v=cut1" onerror="tourError('Не загрузился модуль просмотра')"></script></html>
+<script type="module" src="app.js?v=tap2" onerror="tourError('Не загрузился модуль просмотра')"></script></html>
 
 
